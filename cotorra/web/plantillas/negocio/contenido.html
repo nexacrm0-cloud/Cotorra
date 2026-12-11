@@ -1,0 +1,111 @@
+{% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import medios %}
+{% macro tarjeta_pieza(p, carpeta, editable) -%}
+<div class="pieza">
+  {{ medios(slug, carpeta, p) }}
+  <div class="cuerpo">
+    <div>
+      {% if p.etapa %}<span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>{% endif %}
+      <span class="etiqueta">{{ p.tipo }}</span>
+      {% if p.espera_aprobacion %}<span class="etiqueta amarilla">para aprobar</span>{% endif %}
+    </div>
+    <div class="titulo">{{ (p.brief.split('\n')[0] or p.nombre).lstrip('# ') }}</div>
+    {% if p.fecha %}<div class="chico suave">📅 {{ p.fecha.replace('T', ' ') }}</div>{% endif %}
+    {% if p.avisos and not p.aprobado %}
+    <div class="aviso-revision chico">
+      <strong>⚠️ Revisalo antes de aprobar</strong> (no se publica sola hasta que la apruebes):
+      <ul>{% for a in p.avisos %}<li>{{ a }}</li>{% endfor %}</ul>
+      {% if editable and p.tiene_guion %}
+      <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/revisar" style="margin-top:6px">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">↻ Revisar de nuevo</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if p.correcciones %}
+    <details class="chico suave"><summary>✓ Revisada: se corrigieron {{ p.correcciones|length }} cosa{{ 's' if p.correcciones|length > 1 }}</summary>
+      <ul>{% for c in p.correcciones %}<li>{{ c }}</li>{% endfor %}</ul></details>
+    {% endif %}
+    {% if editable %}
+      {% if p.tiene_guion %}<a class="boton secundario chico" href="/n/{{ slug }}/guion/{{ p.nombre }}" style="align-self:flex-start">✏️ Editar guion y video</a>{% endif %}
+      <details>
+        <summary>Ver guion y editar textos</summary>
+        <div class="chico" style="white-space:pre-wrap; margin:8px 0">{{ p.brief }}</div>
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/guardar">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label class="chico">Texto Instagram</label><textarea name="texto_instagram">{{ p.textos.get('instagram', '') }}</textarea>
+          <label class="chico" style="margin-top:8px">Texto TikTok</label><textarea name="texto_tiktok">{{ p.textos.get('tiktok', '') }}</textarea>
+          <label class="chico" style="margin-top:8px">Fecha y hora</label>
+          <input type="datetime-local" name="fecha" value="{{ (p.fecha or '')[:16] }}">
+          <button class="boton secundario chico" style="margin-top:8px">Guardar cambios</button>
+        </form>
+      </details>
+      <div class="acciones">
+        {% if p.espera_aprobacion %}
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="boton chico">✓ Aprobar</button></form>
+        {% endif %}
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/descartar" onsubmit="return confirm('¿Descartar esta pieza?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro chico">Descartar</button></form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{%- endmacro %}
+{% block seccion %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+  <h1 style="margin:0">Contenido</h1>
+  <form method="post" action="/n/{{ slug }}/trabajo/crear">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/n/{{ slug }}/contenido">
+    <input type="hidden" name="cantidad" value="3"><button class="boton">🎬 Crear 3 videos</button></form>
+</div>
+
+<details class="tarjeta">
+  <summary style="cursor:pointer; font-weight:700">⬆️ Subir un video o fotos ya terminados</summary>
+  <form method="post" action="/n/{{ slug }}/contenido/subir" enctype="multipart/form-data" style="margin-top:14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="suave chico">Por ejemplo, un video premium hecho aparte. Entra a la cola ya aprobado y Cotorra lo publica y lo mide como cualquier otro.</p>
+    <div class="fila">
+      <div class="campo"><label for="sp-archivos">Video o fotos</label>
+        <input id="sp-archivos" type="file" name="archivos" multiple required accept=".mp4,.mov,.m4v,.jpg,.jpeg,.png,.webp"></div>
+      <div class="campo"><label for="sp-titulo">Título interno</label><input id="sp-titulo" type="text" name="titulo"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="sp-fecha">Fecha y hora <span class="ayuda">(vacío = en el próximo ciclo)</span></label>
+        <input id="sp-fecha" type="datetime-local" name="fecha"></div>
+      <div class="campo"><label for="sp-etapa">Etapa</label>
+        <select id="sp-etapa" name="etapa"><option value="">Sin indicar</option><option value="descubrimiento">Descubrimiento</option>
+          <option value="confianza">Confianza</option><option value="conversion">Conversión</option></select></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="sp-ig">Texto para Instagram <span class="ayuda">(vacío = lo escribe Cotorra)</span></label><textarea id="sp-ig" name="texto_instagram"></textarea></div>
+      <div class="campo"><label for="sp-tt">Texto para TikTok</label><textarea id="sp-tt" name="texto_tiktok"></textarea></div>
+    </div>
+    <button class="boton">Agregar a la cola</button>
+  </form>
+</details>
+
+<div class="tarjeta">
+  <h2>Para aprobar</h2>
+  {% if por_aprobar %}
+    <p class="suave chico">Nada se publica sin tu visto bueno.
+      {% if not cfg.aprobacion_manual %}(La aprobación manual está desactivada en Ajustes.){% endif %}</p>
+    <div class="grilla">{% for p in por_aprobar %}{{ tarjeta_pieza(p, 'pendiente', true) }}{% endfor %}</div>
+  {% else %}
+    <div class="vacio"><div class="grande">✅</div>No hay nada esperando tu aprobación.</div>
+  {% endif %}
+</div>
+
+<div class="tarjeta">
+  <h2>Programado</h2>
+  {% if en_cola %}
+    <div class="grilla">{% for p in en_cola %}{{ tarjeta_pieza(p, 'pendiente', true) }}{% endfor %}</div>
+  {% else %}<p class="suave">No hay publicaciones programadas.</p>{% endif %}
+</div>
+
+<div class="tarjeta">
+  <h2>Publicado</h2>
+  {% if publicadas %}
+    <div class="grilla">{% for p in publicadas %}{{ tarjeta_pieza(p, 'publicado', false) }}{% endfor %}</div>
+  {% else %}<p class="suave">Todavía no se publicó nada.</p>{% endif %}
+</div>
+{% endblock %}

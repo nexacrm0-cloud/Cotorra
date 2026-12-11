@@ -1,0 +1,27 @@
+{% macro tipo_trabajo(t) -%}
+{{ {'estrategia': 'Armando la estrategia', 'crear': 'Creando contenido', 'ciclo': 'Ciclo del agente',
+    'revisar': 'Revisando la estrategia', 'objetivo': 'Rearmando la estrategia', 'metricas': 'Actualizando métricas',
+    'regenerar': 'Regenerando la pieza', 'revisar_pieza': 'Revisando la pieza', 'describir': 'Describiendo fotos y clips',
+    'recortar': 'Recortando fotos de productos'}.get(t, t) }}
+{%- endmacro %}
+
+{% macro kpi(nombre, actual, anterior, pct=false) -%}
+<div class="kpi">
+  <div class="nombre">{{ nombre }}</div>
+  <div class="valor">{% if actual is none %}–{% elif pct %}{{ '%.1f' % (actual * 100) }}%{% else %}{{ '{:,}'.format(actual).replace(',', '.') }}{% endif %}</div>
+  {% if actual is not none and anterior %}
+    {% set d = (actual - anterior) / anterior * 100 %}
+    <div class="delta {{ 'sube' if d >= 0 else 'baja' }}">{{ '▲' if d >= 0 else '▼' }} {{ '%.0f' % (d|abs) }}% vs. semana anterior</div>
+  {% else %}<div class="delta suave">sin comparación aún</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro medios(slug, carpeta, p) -%}
+{% if p.videos %}
+  <video controls preload="metadata" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.videos[0].name }}"></video>
+{% elif p.imagenes|length > 1 %}
+  <div class="carrusel">{% for img in p.imagenes %}<img loading="lazy" alt="Diapositiva {{ loop.index }}" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ img.name }}">{% endfor %}</div>
+{% elif p.imagenes %}
+  <img class="portada" alt="" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.imagenes[0].name }}">
+{% endif %}
+{%- endmacro %}

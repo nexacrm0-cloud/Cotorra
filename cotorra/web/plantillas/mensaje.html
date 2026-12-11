@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block cuerpo %}
+<main class="contenedor" style="max-width:480px; padding-top:60px">
+  <div class="tarjeta vacio">
+    <div class="grande">🦜</div>
+    <h1>{{ titulo }}</h1>
+    <p>{{ texto }}</p>
+    <a class="boton" href="/ingresar">Ir a ingresar</a>
+  </div>
+</main>
+{% endblock %}

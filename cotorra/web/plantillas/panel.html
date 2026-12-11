@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Mis negocios{% endblock %}
+{% block cuerpo %}
+<main class="contenedor">
+  {% if aviso %}<div class="aviso {{ aviso.tipo }}">{{ aviso.texto }}</div>{% endif %}
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+    <h1 style="margin:0">Mis negocios</h1>
+    <a class="boton" href="/negocios/nuevo">+ Agregar negocio</a>
+  </div>
+  <div class="grilla">
+    {% for n in negocios %}
+    <a class="tarjeta" href="/n/{{ n.negocio }}" style="text-decoration:none; color:inherit">
+      <h2 style="margin-bottom:4px">{{ n.nombre }}</h2>
+      <p class="suave chico">{{ n.nicho }}</p>
+      {% if n.foco_actual %}
+        <span class="etiqueta verde">Foco: {{ 'alcance' if n.foco_actual == 'alcance' else 'ventas' }}</span>
+        <span class="etiqueta">{{ n.videos_por_semana }} videos/semana</span>
+      {% else %}
+        <span class="etiqueta amarilla">Armando estrategia…</span>
+      {% endif %}
+      {% if n.trabajando %}<span class="etiqueta amarilla">Trabajando</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

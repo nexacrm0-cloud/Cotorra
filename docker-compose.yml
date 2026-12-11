@@ -1,0 +1,28 @@
+# Instalación de Cotorra para un cliente: app + Caddy (HTTPS automático con Let's Encrypt).
+# Uso:  docker compose up -d --build      (ver INSTALACION.md)
+services:
+  cotorra:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./negocios:/app/negocios
+      - ./datos:/app/datos
+      - ./respaldos:/app/respaldos
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - COTORRA_DOMINIO=${COTORRA_DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+    depends_on:
+      - cotorra
+
+volumes:
+  caddy_datos:

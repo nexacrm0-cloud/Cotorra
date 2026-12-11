@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}{{ perfil.nombre }}{% endblock %}
+{% from "macros.html" import tipo_trabajo %}
+{% block cuerpo %}
+<main class="contenedor">
+  <div class="negocio">
+    <aside class="lateral">
+      <div class="nombre">{{ perfil.nombre }}</div>
+      <div class="nicho">{{ perfil.nicho }}</div>
+      {% set items = [('inicio', '', '🏠', 'Inicio'), ('estrategia', '/estrategia', '🧭', 'Estrategia'),
+                      ('contenido', '/contenido', '🎬', 'Contenido'), ('biblioteca', '/biblioteca', '📷', 'Biblioteca'), ('productos', '/productos', '🏷️', 'Productos'),
+                      ('resultados', '/resultados', '📈', 'Resultados'),
+                      ('promociones', '/promociones', '📣', 'Promociones'), ('ajustes', '/ajustes', '⚙️', 'Ajustes')] %}
+      {% for clave, ruta, icono, texto in items %}
+        <a class="item {{ 'activo' if seccion == clave }}" href="/n/{{ slug }}{{ ruta }}">{{ icono }} {{ texto }}
+          {% if clave == 'contenido' and por_aprobar_total %}<span class="contador">{{ por_aprobar_total }}</span>{% endif %}</a>
+      {% endfor %}
+      <div style="margin-top:18px">
+        {% if cfg.modo_prueba %}<span class="etiqueta amarilla">Modo prueba</span>{% else %}<span class="etiqueta verde">Publicando</span>{% endif %}
+        {% if cfg.autopiloto %}<span class="etiqueta verde">Piloto automático</span>{% endif %}
+      </div>
+    </aside>
+
+    <section>
+      {% if aviso %}<div class="aviso {{ aviso.tipo }}">{{ aviso.texto }}</div>{% endif %}
+      <div id="trabajos" {% if not trabajos_activos %}hidden{% endif %}>
+        {% for t in trabajos_activos %}
+        <div class="trabajando"><div class="ruedita"></div>
+          <div><strong>{{ tipo_trabajo(t.tipo) }}…</strong>
+            <span class="suave chico">{{ 'en curso' if t.estado == 'corriendo' else 'en espera' }}</span>
+            {% if t.progreso %}<pre>{{ t.progreso }}</pre>{% endif %}</div></div>
+        {% endfor %}
+      </div>
+      {% block seccion %}{% endblock %}
+    </section>
+  </div>
+</main>
+{% if trabajos_activos %}
+<script>
+  // Mientras haya trabajos en curso, consulta su estado y recarga la página cuando terminan.
+  (function () {
+    const nombres = {estrategia: "Armando la estrategia", crear: "Creando contenido", ciclo: "Ciclo del agente",
+      revisar: "Revisando la estrategia", objetivo: "Rearmando la estrategia", metricas: "Actualizando métricas",
+      regenerar: "Regenerando la pieza", revisar_pieza: "Revisando la pieza", describir: "Describiendo fotos y clips",
+      recortar: "Recortando fotos de productos"};
+    const caja = document.getElementById("trabajos");
+    async function consultar() {
+      try {
+        const r = await fetch("/n/{{ slug }}/trabajos", {credentials: "same-origin"});
+        const lista = await r.json();
+        const activos = lista.filter(t => t.estado === "pendiente" || t.estado === "corriendo");
+        if (!activos.length) { location.reload(); return; }
+        caja.innerHTML = "";
+        for (const t of activos.reverse()) {
+          const div = document.createElement("div");
+          div.className = "trabajando";
+          div.innerHTML = '<div class="ruedita"></div><div><strong></strong> <span class="suave chico"></span><pre></pre></div>';
+          div.querySelector("strong").textContent = (nombres[t.tipo] || t.tipo) + "…";
+          div.querySelector("span").textContent = t.estado === "corriendo" ? "en curso" : "en espera";
+          div.querySelector("pre").textContent = t.progreso || "";
+          caja.appendChild(div);
+        }
+      } catch (e) { /* reintenta en el próximo ciclo */ }
+      setTimeout(consultar, 3000);
+    }
+    setTimeout(consultar, 3000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

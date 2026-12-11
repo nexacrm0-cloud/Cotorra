@@ -1,0 +1,94 @@
+{% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import tipo_trabajo %}
+{% block seccion %}
+{% if not estrategia %}
+  <div class="tarjeta vacio"><div class="grande">🧭</div><p>La estrategia se está armando.</p></div>
+{% else %}
+  <div class="foco">
+    <div class="icono">{{ '🚀' if estrategia.objetivo_principal == 'alcance' else '💰' }}</div>
+    <div><h2>Foco: {{ nombres_objetivo[estrategia.objetivo_principal] }}</h2><p>{{ estrategia.diagnostico }}</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Cómo repartimos el contenido</h2>
+    <div class="mezcla">
+      {% for m in estrategia.mezcla %}<div class="{{ m.etapa }}" style="width:{{ m.porcentaje }}%">{{ m.etapa|etapa }} {{ m.porcentaje }}%</div>{% endfor %}
+    </div>
+    <div class="grilla-3" style="margin-top:12px">
+      {% for m in estrategia.mezcla %}
+        <div><span class="etiqueta {{ m.etapa }}">{{ m.etapa|etapa }}</span><p class="chico" style="margin-top:6px">{{ m.para_que }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grilla-2">
+    <div class="tarjeta">
+      <h2>Metas (próximas 4 semanas)</h2>
+      {% for k in estrategia.kpis %}
+        <div style="padding:8px 0; border-bottom:1px solid #f0efe8">
+          <strong>{{ k.metrica.replace('_', ' ') }}</strong> <span class="etiqueta verde">{{ k.meta }}</span>
+          <div class="chico suave">{{ k.por_que }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="tarjeta">
+      <h2>Plan de 4 semanas</h2>
+      {% for s in estrategia.plan_4_semanas %}
+        <div style="margin-bottom:12px"><strong>Semana {{ s.semana }}:</strong> {{ s.foco }}
+          <ul class="chico" style="margin:4px 0 0; padding-left:18px">{% for a in s.acciones %}<li>{{ a }}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Pilares de contenido</h2>
+    <div class="grilla">
+      {% for p in estrategia.pilares %}
+        <div class="kpi"><span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>
+          <h3 style="margin-top:8px">{{ p.nombre }}</h3><p class="chico suave">{{ p.objetivo }}</p>
+          <ul class="chico" style="padding-left:18px; margin:0">{% for i in p.ideas_ejemplo[:3] %}<li>{{ i }}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grilla-2">
+    <div class="tarjeta">
+      <h2>Tu marca</h2>
+      <p><strong>Público:</strong> {{ estrategia.publico_objetivo }}</p>
+      <p><strong>Propuesta de valor:</strong> {{ estrategia.propuesta_de_valor }}</p>
+      <p><strong>Tono:</strong> {{ estrategia.tono }}</p>
+      <p><strong>Llamados a la acción:</strong> {{ estrategia.llamados_a_la_accion|join(' · ') }}</p>
+      <p><strong>Ritmo:</strong> {{ estrategia.videos_por_semana }} videos por semana · {{ estrategia.horarios_sugeridos|join(', ') }}</p>
+      <div style="display:flex; gap:8px">
+        {% for c in [estrategia.paleta.fondo, estrategia.paleta.fondo_2, estrategia.paleta.texto, estrategia.paleta.acento] %}
+          <span title="{{ c }}" style="width:34px; height:34px; border-radius:8px; border:1px solid var(--borde); background:{{ c }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Ajustar la estrategia</h2>
+      <form method="post" action="/n/{{ slug }}/trabajo/revisar">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/n/{{ slug }}/estrategia">
+        <div class="campo"><label for="comentario">Revisarla con los resultados <span class="ayuda">(Cotorra lo hace sola cada semana)</span></label>
+          <textarea id="comentario" name="comentario" placeholder="Opcional: algo que quieras que tenga en cuenta"></textarea></div>
+        <button class="boton secundario">Revisar ahora</button>
+      </form>
+      <details style="margin-top:20px">
+        <summary style="cursor:pointer; font-weight:600">Cambió mi problema</summary>
+        <form method="post" action="/n/{{ slug }}/trabajo/objetivo" style="margin-top:12px">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/n/{{ slug }}/estrategia">
+          <div class="campo"><select name="problema">
+            <option value="alcance">No soy viral / no crezco</option><option value="ventas">Me ven pero no me compran</option>
+            <option value="ambos">Las dos cosas</option></select></div>
+          <div class="campo"><textarea name="situacion" placeholder="Contá qué cambió"></textarea></div>
+          <button class="boton">Rearmar estrategia</button>
+        </form>
+      </details>
+      {% if versiones %}
+        <h3 style="margin-top:20px">Historial</h3>
+        {% for v in versiones %}<div class="chico" style="padding:4px 0"><strong>{{ v.fecha[6:8] }}/{{ v.fecha[4:6] }} {{ v.fecha[9:11] }}:{{ v.fecha[11:13] }}</strong> · {{ v.motivo }}</div>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

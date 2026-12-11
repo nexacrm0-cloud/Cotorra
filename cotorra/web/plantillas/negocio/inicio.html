@@ -1,0 +1,120 @@
+{% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import kpi, tipo_trabajo %}
+{% block seccion %}
+{% if fotos_propias is defined and fotos_propias < 8 %}
+  <div class="tarjeta pedido-fotos">
+    <h2>📸 Sumá fotos de tu negocio</h2>
+    <p>{% if fotos_propias == 0 %}Todavía no subiste fotos propias{% else %}Tenés {{ fotos_propias }} foto{{ 's' if fotos_propias != 1 }} propia{{ 's' if fotos_propias != 1 }}{% endif %}.
+      Los videos con fotos reales de tu negocio rinden mucho más que los genéricos: la gente quiere ver
+      <strong>tu</strong> local y <strong>tus</strong> productos. Con 10 a 15 alcanza para empezar.</p>
+    <p class="chico suave">Ideas: la fachada y el local por dentro · tus productos de cerca · las manos trabajando · el equipo ·
+      el detrás de escena · clientes disfrutando (con su permiso). Con el celular alcanza, mejor con luz natural y en vertical.
+      Mientras tanto, Cotorra usa fotos libres ilustrativas.</p>
+    <a class="boton" href="/n/{{ slug }}/biblioteca">Subir fotos</a>
+  </div>
+{% endif %}
+{% if not estrategia %}
+  <div class="tarjeta vacio">
+    <div class="grande">🧭</div>
+    <h2 style="display:block">Estamos armando tu estrategia</h2>
+    <p>Cotorra está analizando tu negocio y tu problema. Tarda alrededor de un minuto; esta página se actualiza sola.</p>
+  </div>
+{% else %}
+  <div class="foco">
+    <div class="icono">{{ '🚀' if estrategia.objetivo_principal == 'alcance' else '💰' }}</div>
+    <div>
+      <h2>Foco: {{ nombres_objetivo[estrategia.objetivo_principal] }}</h2>
+      <p>{{ estrategia.diagnostico }}</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Esta semana
+      <form method="post" action="/n/{{ slug }}/trabajo/metricas"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="boton secundario chico">Actualizar métricas</button></form></h2>
+    {% if diagnostico.plataformas %}
+      {% for plataforma, d in diagnostico.plataformas.items() %}
+        {% set a = d.ultimos_7_dias %}{% set b = d['7_dias_anteriores'] %}
+        <h3 style="margin-top:8px">{{ plataforma|capitalize }} {% if d.seguidores %}<span class="suave chico">· {{ d.seguidores }} seguidores</span>{% endif %}</h3>
+        <div class="grilla-3" style="margin-bottom:12px">
+          {% if estrategia.objetivo_principal == 'alcance' %}
+            {{ kpi('Vistas promedio por video', a.vistas_promedio, b.vistas_promedio) }}
+            {{ kpi('Compartidos por vista', a.tasa_compartidos, b.tasa_compartidos, true) }}
+            {{ kpi('Seguidores nuevos', a.seguidores_nuevos, b.seguidores_nuevos) }}
+          {% else %}
+            {{ kpi('Visitas al perfil', a.visitas_perfil, b.visitas_perfil) }}
+            {{ kpi('Guardados por vista', a.tasa_guardados, b.tasa_guardados, true) }}
+            {{ kpi('Comentarios por vista', a.tasa_comentarios, b.tasa_comentarios, true) }}
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="suave">Todavía no hay métricas. Conectá tus cuentas en <a href="/n/{{ slug }}/ajustes">Ajustes</a>
+        y publicá tus primeros videos.</p>
+    {% endif %}
+    {% if diagnostico.ventas_reportadas_7_dias is not none %}
+      <p><strong>{{ diagnostico.ventas_reportadas_7_dias }}</strong> ventas reportadas esta semana.</p>
+    {% endif %}
+    <p class="chico suave">¿Vendiste algo gracias a las redes? <a href="/n/{{ slug }}/resultados">Contale a Cotorra</a>: es el dato que más mejora sus decisiones.</p>
+  </div>
+
+  <div class="grilla-2">
+    <div class="tarjeta">
+      <h2>Para aprobar <a class="chico" href="/n/{{ slug }}/contenido">Ver todo</a></h2>
+      {% if por_aprobar %}
+        <p>{{ por_aprobar|length }} pieza(s) esperan tu visto bueno antes de publicarse.</p>
+        <a class="boton" href="/n/{{ slug }}/contenido">Revisar contenido</a>
+      {% else %}
+        <p class="suave">Nada pendiente.</p>
+      {% endif %}
+      <h3 style="margin-top:20px">Próximas publicaciones</h3>
+      {% for p in programadas %}
+        <div class="chico" style="padding:6px 0; border-bottom:1px solid #f0efe8">
+          <strong>{{ p.fecha.replace('T', ' ') }}</strong> · {{ p.tipo }}
+          {% if p.etapa %}<span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>{% endif %}
+        </div>
+      {% else %}<p class="suave chico">No hay publicaciones programadas.</p>{% endfor %}
+    </div>
+
+    <div class="tarjeta">
+      <h2>Crear contenido</h2>
+      <form method="post" action="/n/{{ slug }}/trabajo/crear">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="fila">
+          <div class="campo"><label for="cantidad">Cantidad</label>
+            <select id="cantidad" name="cantidad"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div class="campo"><label for="formato">Formato</label>
+            <select id="formato" name="formato"><option value="video">Video (Reel / TikTok)</option><option value="carrusel">Carrusel</option><option value="historia">Historia de Instagram</option></select></div>
+        </div>
+        <div class="campo"><label for="estilo">Estilo visual</label>
+          <select id="estilo" name="estilo"><option value="auto" {{ 'selected' if cfg.estilo_video == 'auto' }}>Automático (según el contenido)</option>{% for clave, desc in estilos.items() %}<option value="{{ clave }}" {{ 'selected' if clave == cfg.estilo_video }}>{{ desc }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="tema">Tema <span class="ayuda">(opcional: si lo dejás vacío, Cotorra elige según tu estrategia)</span></label>
+          <input id="tema" type="text" name="tema"></div>
+        <button class="boton">🎬 Crear</button>
+      </form>
+      <hr style="border:0; border-top:1px solid var(--borde); margin:20px 0">
+      <form method="post" action="/n/{{ slug }}/trabajo/ciclo">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <p class="chico suave">El ciclo completo mide, revisa la estrategia si corresponde, crea lo que falte, publica lo aprobado y propone promociones.
+          {% if not cfg.autopiloto %}Activá el <a href="/n/{{ slug }}/ajustes">piloto automático</a> para que corra solo.{% endif %}</p>
+        <button class="boton secundario">Ejecutar ciclo ahora</button>
+      </form>
+    </div>
+  </div>
+
+  {% if historial %}
+  <div class="tarjeta">
+    <h2>Actividad reciente</h2>
+    <table>
+      {% for t in historial %}
+      <tr><td style="width:180px">{{ t.creado_en[:16].replace('T', ' ') }}</td>
+        <td><strong>{{ tipo_trabajo(t.tipo) }}</strong>
+          {% if t.estado == 'error' %}<span class="etiqueta roja">error</span>{% elif t.estado == 'ok' %}<span class="etiqueta verde">listo</span>{% else %}<span class="etiqueta amarilla">{{ t.estado }}</span>{% endif %}
+          {% if t.resultado %}<details><summary class="chico suave">Ver detalle</summary><div class="chico" style="white-space:pre-wrap">{{ t.resultado }}</div></details>{% endif %}
+        </td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "negocio/base_negocio.html" %}
+{% block seccion %}
+<p><a href="/n/{{ slug }}/contenido">← Volver a Contenido</a></p>
+<h1>Editar guion</h1>
+<p class="suave">{{ g.titulo }} · <span class="etiqueta {{ g.etapa }}">{{ g.etapa|etapa }}</span></p>
+
+<form method="post" action="/n/{{ slug }}/guion/{{ nombre }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="tarjeta">
+    <div class="fila">
+      <div class="campo"><label for="estilo">Estilo visual</label>
+        <select id="estilo" name="estilo">
+          {% for clave, desc in estilos.items() %}<option value="{{ clave }}" {{ 'selected' if clave == estilo_actual }}>{{ desc }}</option>{% endfor %}
+        </select></div>
+      <div class="campo"><label for="formato">Formato</label>
+        <select id="formato" name="formato">
+          <option value="video" {{ 'selected' if formato == 'video' }}>Video (Reel / TikTok)</option>
+          <option value="carrusel" {{ 'selected' if formato == 'carrusel' }}>Carrusel</option>
+          <option value="historia" {{ 'selected' if formato == 'historia' }}>Historia de Instagram</option>
+        </select></div>
+      <div class="campo"><label for="musica">Música</label>
+        <select id="musica" name="musica">
+          <option value="" {{ 'selected' if not g.musica }}>Automática</option>
+          {% for clave, desc in musicas.items() %}<option value="{{ clave }}" {{ 'selected' if clave == g.musica }}>{{ desc }}</option>{% endfor %}
+        </select></div>
+    </div>
+  </div>
+
+  {% for e in g.escenas %}
+  {% set i = loop.index0 %}
+  <div class="tarjeta">
+    <h2>Escena {{ loop.index }} <span class="etiqueta">{{ {'gancho': 'Gancho', 'desarrollo': 'Desarrollo', 'cierre': 'Cierre'}[e.tipo] }}</span></h2>
+    <div class="campo"><label for="texto_{{ i }}">Texto en pantalla <span class="ayuda">corto: se lee en 1 segundo</span></label>
+      <input id="texto_{{ i }}" type="text" name="texto_{{ i }}" value="{{ e.texto_pantalla }}" maxlength="160" required></div>
+    <div class="fila">
+      <div class="campo"><label for="destacado_{{ i }}">Palabras resaltadas <span class="ayuda">separadas por coma</span></label>
+        <input id="destacado_{{ i }}" type="text" name="destacado_{{ i }}" value="{{ e.destacado|join(', ') }}"></div>
+      <div class="campo"><label for="medio_{{ i }}">Fondo</label>
+        <select id="medio_{{ i }}" name="medio_{{ i }}">
+          <option value="">Colores de la marca</option>
+          {% for item in items %}
+            <option value="{{ item.archivo }}" {{ 'selected' if e.medio == item.archivo }}>{{ '🎞️' if item.tipo == 'clip' else '📷' }} {{ (item.descripcion or item.archivo)[:70] }}</option>
+          {% endfor %}
+        </select></div>
+    </div>
+    {% if catalogo %}
+    <div class="campo"><label for="producto_{{ i }}">Producto en vitrina <span class="ayuda">(se muestra recortado, con precio y talles)</span></label>
+      <select id="producto_{{ i }}" name="producto_{{ i }}">
+        <option value="">Ninguno</option>
+        {% for prod in catalogo %}<option value="{{ prod.id }}" {{ 'selected' if e.producto == prod.id }}>{{ prod.nombre }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <div class="campo"><label for="narracion_{{ i }}">Voz en off</label>
+      <textarea id="narracion_{{ i }}" name="narracion_{{ i }}" style="min-height:70px">{{ e.narracion }}</textarea></div>
+  </div>
+  {% endfor %}
+
+  <button class="boton grande">Guardar y volver a generar</button>
+  <p class="suave chico" style="margin-top:10px">La pieza vuelve a "Para aprobar" cuando termine de generarse.</p>
+</form>
+{% endblock %}

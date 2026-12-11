@@ -1,0 +1,111 @@
+{% extends "negocio/base_negocio.html" %}
+{% block seccion %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+  <h1 style="margin:0">Productos</h1>
+  <a class="boton secundario" href="#nuevo">+ Agregar producto</a>
+</div>
+<p class="suave">Cargá lo que vendés con sus precios y talles reales. Cotorra recorta el fondo de las fotos y arma
+  videos y carruseles de vitrina: el producto grande, con su precio, descuento y talles. Nunca inventa precios.</p>
+
+{% if productos %}
+<form method="post" action="/n/{{ slug }}/productos/contenido" class="tarjeta">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>Catálogo <span class="chico suave">{{ productos|length }} producto(s) · tildá para crear contenido</span></h2>
+  <div class="grilla">
+    {% for p in productos %}
+    <div class="pieza" style="{{ 'opacity:.55' if p.etiqueta == 'agotado' }}">
+      <div style="aspect-ratio:4/3; background:repeating-conic-gradient(#f0efe8 0 25%, #fff 0 50%) 50%/24px 24px;
+                  display:grid; place-items:center; position:relative">
+        {% if p.recorte %}
+          <img alt="{{ p.nombre }}" src="/n/{{ slug }}/recorte/{{ p.recorte }}" style="max-width:88%; max-height:88%; object-fit:contain">
+        {% elif p.fotos %}
+          <img alt="{{ p.nombre }}" src="/n/{{ slug }}/biblioteca-archivo/{{ p.fotos[0] }}?mini=1" style="max-width:100%; max-height:100%; object-fit:cover">
+        {% else %}<span class="suave chico">Sin foto</span>{% endif %}
+        {% if p.etiqueta %}<span class="etiqueta amarilla" style="position:absolute; top:10px; left:10px">{{ etiquetas[p.etiqueta] }}</span>{% endif %}
+        <label style="position:absolute; top:8px; right:10px; margin:0">
+          <input type="checkbox" name="seleccion" value="{{ p.id }}" {{ 'disabled' if p.etiqueta == 'agotado' or not p.recorte }}
+                 style="width:20px; height:20px; accent-color:var(--verde)"></label>
+      </div>
+      <div class="cuerpo">
+        <div class="titulo">{{ p.nombre }}</div>
+        <div>{% if p.precio_txt %}<strong>{{ p.precio_txt }}</strong>{% endif %}
+          {% if p.anterior_txt and p.precio_anterior and p.precio and p.precio_anterior > p.precio %}
+            <span class="suave chico" style="text-decoration:line-through">{{ p.anterior_txt }}</span>{% endif %}</div>
+        {% if p.talles %}<div class="chico suave">Talles: {{ p.talles|join(', ') }}</div>{% endif %}
+        {% if p.sin_recorte %}<div class="chico"><span class="etiqueta amarilla">Recortando fondo…</span></div>
+        {% elif not p.recorte %}<div class="chico suave">Agregale una foto para usarlo en vitrina.</div>{% endif %}
+        <div class="acciones">
+          <a class="boton secundario chico" href="/n/{{ slug }}/productos?editar={{ p.id }}#nuevo">Editar</a>
+          <button class="boton peligro chico" formaction="/n/{{ slug }}/productos/{{ p.id }}/eliminar"
+                  onclick="return confirm('¿Eliminar {{ p.nombre }} del catálogo?')">Eliminar</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <hr style="border:0; border-top:1px solid var(--borde); margin:20px 0">
+  <h3>Crear contenido con los productos tildados</h3>
+  <div class="fila">
+    <div class="campo"><label for="formato">Formato</label>
+      <select id="formato" name="formato">
+        <option value="video">Video (Reel / TikTok)</option>
+        <option value="carrusel">Carrusel de catálogo (una diapositiva por producto)</option>
+        <option value="historia">Historia de Instagram</option>
+      </select></div>
+    <div class="campo"><label for="cantidad">Cantidad de videos</label>
+      <select id="cantidad" name="cantidad"><option>1</option><option>2</option><option>3</option></select></div>
+    <div class="campo"><label for="estilo">Estilo</label>
+      <select id="estilo" name="estilo"><option value="">El de Ajustes</option>
+        {% for clave, desc in estilos.items() %}<option value="{{ clave }}">{{ desc.split(':')[0] }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="campo"><label for="tema">Enfoque <span class="ayuda">(opcional: "lanzamiento", "ofertas de la semana", "cómo combinarlas"…)</span></label>
+    <input id="tema" type="text" name="tema"></div>
+  <button class="boton">🎬 Crear</button>
+</form>
+{% endif %}
+
+<div class="tarjeta" id="nuevo">
+  <h2>{{ 'Editar «' ~ editando.nombre ~ '»' if editando else 'Agregar producto' }}</h2>
+  <form method="post" action="/n/{{ slug }}/productos" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if editando %}<input type="hidden" name="id" value="{{ editando.id }}">{% endif %}
+    {% set e = editando or {} %}
+    <div class="fila">
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" type="text" name="nombre" required value="{{ e.nombre or '' }}"></div>
+      <div class="campo"><label for="etiqueta">Etiqueta</label>
+        <select id="etiqueta" name="etiqueta">{% for clave, texto in etiquetas.items() %}<option value="{{ clave }}" {{ 'selected' if (e.etiqueta or '') == clave }}>{{ texto }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="precio">Precio</label><input id="precio" type="text" name="precio" placeholder="89.990" value="{{ e.precio if e.precio is not none else '' }}"></div>
+      <div class="campo"><label for="precio_anterior">Precio anterior <span class="ayuda">(si está en oferta)</span></label>
+        <input id="precio_anterior" type="text" name="precio_anterior" value="{{ e.precio_anterior if e.precio_anterior is not none else '' }}"></div>
+      <div class="campo"><label for="moneda">Moneda</label><input id="moneda" type="text" name="moneda" value="{{ e.moneda or '$' }}" maxlength="4"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="talles">Talles o variantes <span class="ayuda">separados por coma</span></label>
+        <input id="talles" type="text" name="talles" placeholder="38, 39, 40, 41, 42" value="{{ (e.talles or [])|join(', ') }}"></div>
+      <div class="campo"><label for="colores">Colores</label><input id="colores" type="text" name="colores" value="{{ (e.colores or [])|join(', ') }}"></div>
+    </div>
+    <div class="campo"><label for="link">Link de compra</label><input id="link" type="text" name="link" placeholder="https://" value="{{ e.link or '' }}"></div>
+    <div class="campo"><label for="descripcion">Descripción <span class="ayuda">(materiales, para qué sirve, qué lo diferencia)</span></label>
+      <textarea id="descripcion" name="descripcion">{{ e.descripcion or '' }}</textarea></div>
+
+    <div class="campo"><label>Fotos</label>
+      <p class="chico suave" style="margin:0 0 8px">Ideal: el producto entero, bien iluminado, sobre fondo liso. Cotorra recorta el fondo sola.</p>
+      {% if fotos %}
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px">
+        {% for f in fotos %}
+        <label style="font-weight:400; cursor:pointer; text-align:center; width:96px">
+          <img alt="" src="/n/{{ slug }}/biblioteca-archivo/{{ f.archivo }}?mini=1" style="width:96px; height:96px; object-fit:cover; border-radius:10px; display:block">
+          <input type="checkbox" name="fotos" value="{{ f.archivo }}" {{ 'checked' if f.archivo in (e.fotos or []) }}>
+        </label>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <input type="file" name="nuevas_fotos" multiple accept=".jpg,.jpeg,.png,.webp">
+    </div>
+    <button class="boton">{{ 'Guardar cambios' if editando else 'Agregar al catálogo' }}</button>
+    {% if editando %}<a class="boton secundario" href="/n/{{ slug }}/productos">Cancelar</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

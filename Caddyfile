@@ -1,0 +1,7 @@
+{$COTORRA_DOMINIO} {
+	encode gzip
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy cotorra:8000
+}
