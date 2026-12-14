@@ -192,3 +192,13 @@ details.chico ul { margin: 4px 0 0; padding-left: 18px; }
 
 /* Pedido de fotos propias en Inicio */
 .pedido-fotos { border-left: 4px solid #f0c64a; }
+
+/* páginas legales (términos, privacidad, eliminar datos) */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 1.1rem; margin: 26px 0 8px; }
+.legal p, .legal li { line-height: 1.6; }
+.legal ul, .legal ol { padding-left: 22px; }
+.legal ul ul { margin-top: 6px; }
+.legal-pie { margin-top: 28px; border-top: 1px solid var(--borde); padding-top: 14px; }
+.pie-legal { text-align: center; font-size: .82rem; color: var(--tinta-suave); padding: 28px 16px 36px; }
+.pie-legal a { color: inherit; }

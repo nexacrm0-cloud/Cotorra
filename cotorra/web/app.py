@@ -120,6 +120,38 @@ def inicio(request: Request):
     return _render(request, "landing.html")
 
 
+LEGAL_ACTUALIZADO = "14 de diciembre de 2026"
+
+
+def _legal(request: Request, pagina: str):
+    """Páginas públicas que piden Meta, TikTok y Google para aprobar las apps. Los datos del responsable salen del .env."""
+    sitio = oauth.url_publica() or str(request.base_url).rstrip("/")
+    legal = {
+        "responsable": oauth.ajuste("COTORRA_LEGAL_RESPONSABLE") or "el responsable de esta instalación",
+        "contacto": oauth.ajuste("COTORRA_LEGAL_CONTACTO") or "[email de contacto]",
+        "pais": oauth.ajuste("COTORRA_LEGAL_PAIS") or "Argentina",
+        "sitio": sitio.split("://")[-1],
+        "fecha": LEGAL_ACTUALIZADO,
+    }
+    usuario = datos.usuario(request.session["usuario_id"]) if request.session.get("usuario_id") else None
+    return _render(request, "legal.html", pagina=pagina, legal=legal, usuario=usuario)
+
+
+@app.get("/terminos")
+def terminos(request: Request):
+    return _legal(request, "terminos")
+
+
+@app.get("/privacidad")
+def privacidad(request: Request):
+    return _legal(request, "privacidad")
+
+
+@app.get("/eliminar-datos")
+def eliminar_datos(request: Request):
+    return _legal(request, "eliminar")
+
+
 @app.get("/configuracion")
 def configuracion_form(request: Request):
     if datos.hay_usuarios():

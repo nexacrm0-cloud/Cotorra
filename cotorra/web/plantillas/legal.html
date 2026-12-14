@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% set titulos = {'terminos': 'Términos y condiciones', 'privacidad': 'Política de privacidad',
+                  'eliminar': 'Cómo eliminar tus datos'} %}
+{% block titulo %}{{ titulos[pagina] }}{% endblock %}
+{% block cuerpo %}
+<main class="contenedor legal">
+  <article class="tarjeta">
+    <p class="suave chico">Última actualización: {{ legal.fecha }}</p>
+    <h1>{{ titulos[pagina] }}</h1>
+
+{% if pagina == 'terminos' %}
+    <p>Estos términos regulan el uso de Cotorra en esta instalación (<strong>{{ legal.sitio }}</strong>), operada por
+      <strong>{{ legal.responsable }}</strong> (en adelante, "el responsable"). Al usar Cotorra aceptás estos términos.</p>
+
+    <h2>1. Qué es Cotorra</h2>
+    <p>Cotorra es un asistente con inteligencia artificial que ayuda a un negocio a crear contenido para redes sociales
+      (videos cortos, carruseles e historias), publicarlo en las cuentas que el negocio conecte, medir los resultados y
+      proponer promociones. Cada instalación es privada: la usan el negocio y las personas de su equipo que el
+      administrador invite.</p>
+
+    <h2>2. Cuentas de redes sociales</h2>
+    <p>Para publicar, conectás tus cuentas de Instagram, Facebook, TikTok y YouTube con el inicio de sesión oficial de
+      cada red. Cotorra solo actúa con los permisos que aceptes en esa pantalla y podés desconectar cada cuenta cuando
+      quieras desde Ajustes o desde la configuración de seguridad de la propia red.</p>
+    <p>Al publicar con Cotorra también aceptás los términos de cada plataforma, entre ellos las
+      <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Condiciones del Servicio de YouTube</a>,
+      las <a href="https://www.tiktok.com/legal/terms-of-service" target="_blank" rel="noopener">Condiciones de TikTok</a>
+      y las <a href="https://www.facebook.com/terms.php" target="_blank" rel="noopener">Condiciones de Meta</a>.</p>
+
+    <h2>3. Tu contenido y tu responsabilidad</h2>
+    <ul>
+      <li>El contenido que Cotorra genera para tu negocio es tuyo. Vos decidís si se publica: podés pedir que cada pieza
+        espere tu aprobación antes de salir.</li>
+      <li>La inteligencia artificial puede equivocarse. Cotorra revisa los textos automáticamente y marca lo que no pudo
+        verificar, pero sos responsable de revisar que lo publicado sea correcto, no engañe y respete derechos de terceros.</li>
+      <li>Las fotos y videos que subas tienen que ser tuyos o tenés que tener permiso para usarlos.</li>
+      <li>No podés usar Cotorra para publicar contenido ilegal, engañoso, que infrinja derechos de autor o que viole las
+        normas de las plataformas.</li>
+    </ul>
+
+    <h2>4. Promociones pagas</h2>
+    <p>Cotorra puede proponer promocionar publicaciones. Ninguna promoción se paga sin la aprobación expresa del negocio,
+      y el gasto se hace con el método de pago que el negocio tenga configurado en cada plataforma.</p>
+
+    <h2>5. Disponibilidad</h2>
+    <p>Cotorra depende de servicios de terceros (las redes sociales y los proveedores de inteligencia artificial y voz).
+      Si alguno cambia, limita o interrumpe su servicio, algunas funciones pueden dejar de andar temporalmente. El
+      responsable no garantiza resultados de alcance, ventas ni seguidores.</p>
+
+    <h2>6. Limitación de responsabilidad</h2>
+    <p>En la medida que lo permita la ley, el responsable no responde por daños indirectos, pérdida de ganancias o
+      sanciones de las plataformas derivadas del contenido que el negocio decida publicar.</p>
+
+    <h2>7. Cambios y baja</h2>
+    <p>Podemos actualizar estos términos; la fecha de arriba indica la última versión. Podés dejar de usar Cotorra en
+      cualquier momento y pedir que borremos tus datos (ver <a href="/eliminar-datos">cómo eliminar tus datos</a>).</p>
+
+    <h2>8. Ley aplicable y contacto</h2>
+    <p>Estos términos se rigen por las leyes de {{ legal.pais }}. Consultas: <a href="mailto:{{ legal.contacto }}">{{ legal.contacto }}</a>.</p>
+
+{% elif pagina == 'privacidad' %}
+    <p>Esta política explica qué datos usa Cotorra en esta instalación (<strong>{{ legal.sitio }}</strong>), para qué y
+      cómo podés controlarlos. El responsable del tratamiento es <strong>{{ legal.responsable }}</strong>
+      (<a href="mailto:{{ legal.contacto }}">{{ legal.contacto }}</a>).</p>
+
+    <h2>1. Qué datos usamos</h2>
+    <ul>
+      <li><strong>Tu cuenta de Cotorra:</strong> nombre, email y contraseña (guardada con hash, nunca en texto plano).</li>
+      <li><strong>Datos del negocio:</strong> la información que cargás (rubro, productos, precios, tono) y las fotos y
+        videos que subís a la biblioteca.</li>
+      <li><strong>Cuentas conectadas:</strong> cuando conectás una red, recibimos los permisos que aceptás y un token de
+        acceso. Según la red, eso permite:
+        <ul>
+          <li><strong>YouTube:</strong> ver datos básicos de tu canal y sus estadísticas, y subir videos.</li>
+          <li><strong>TikTok:</strong> ver tu perfil básico y estadísticas, ver tus videos públicos y publicar videos.</li>
+          <li><strong>Instagram y Facebook:</strong> ver tus cuentas y páginas, publicar contenido y leer sus estadísticas.</li>
+        </ul>
+      </li>
+      <li><strong>Métricas:</strong> vistas, alcance, me gusta, comentarios, compartidos, guardados y seguidores de lo
+        que Cotorra publica, para saber qué funciona mejor.</li>
+    </ul>
+    <p>No leemos mensajes privados, no accedemos a contactos y no recolectamos datos de tus seguidores.</p>
+
+    <h2>2. Para qué los usamos</h2>
+    <p>Solo para que Cotorra funcione para tu negocio: crear contenido, publicarlo donde vos elegiste, medir resultados
+      y mejorar las próximas piezas. No vendemos tus datos, no los usamos para publicidad de terceros y no los usamos
+      para entrenar modelos de inteligencia artificial.</p>
+
+    <h2>3. Uso de datos de Google</h2>
+    <p>El uso que hace Cotorra de la información recibida de las APIs de Google cumple con la
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política
+      de Datos del Usuario de los Servicios de las APIs de Google</a>, incluidos los requisitos de Uso Limitado.
+      Cotorra usa los servicios de la API de YouTube; al conectar tu canal aceptás también la
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidad de Google</a>.
+      Podés revocar el acceso en cualquier momento desde la
+      <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">configuración de
+      seguridad de tu Cuenta de Google</a>.</p>
+
+    <h2>4. Con quién se comparten</h2>
+    <p>Para hacer su trabajo, Cotorra envía la información mínima necesaria a estos servicios:</p>
+    <ul>
+      <li><strong>Las redes que conectás</strong> (YouTube, TikTok, Instagram, Facebook), para publicar y leer métricas.</li>
+      <li><strong>Proveedores de inteligencia artificial</strong> (por ejemplo Groq), que reciben los datos del negocio
+        necesarios para escribir guiones, textos y analizar resultados. No reciben tus tokens de acceso.</li>
+      <li><strong>Proveedores de voz</strong> (por ejemplo ElevenLabs), que reciben solo el texto a narrar.</li>
+      <li><strong>Bancos de fotos libres</strong> (Openverse o Pexels), que reciben solo palabras de búsqueda.</li>
+    </ul>
+    <p>No compartimos tus datos con nadie más, salvo que lo exija la ley.</p>
+
+    <h2>5. Dónde y cómo se guardan</h2>
+    <p>Los datos se guardan en el servidor de esta instalación. Los tokens de las redes se guardan cifrados y se usan solo
+      del lado del servidor. El acceso a Cotorra requiere usuario y contraseña.</p>
+
+    <h2>6. Cuánto tiempo</h2>
+    <p>Guardamos los datos mientras uses Cotorra. Si desconectás una red, borramos sus tokens en ese momento. Si pedís la
+      baja, borramos tus datos dentro de los 30 días, salvo lo que la ley obligue a conservar.</p>
+
+    <h2>7. Tus derechos</h2>
+    <p>Podés pedir acceso, corrección o eliminación de tus datos escribiendo a
+      <a href="mailto:{{ legal.contacto }}">{{ legal.contacto }}</a>. Ver también
+      <a href="/eliminar-datos">cómo eliminar tus datos</a>.</p>
+    {% if legal.pais == 'Argentina' %}
+    <p class="chico suave">La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley
+      N.° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en
+      sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+    {% endif %}
+
+    <h2>8. Cambios</h2>
+    <p>Si cambiamos esta política, actualizamos la fecha de arriba. Consultas:
+      <a href="mailto:{{ legal.contacto }}">{{ legal.contacto }}</a>.</p>
+
+{% else %}
+    <p>Podés borrar los datos que Cotorra tiene de vos en cualquier momento.</p>
+
+    <h2>Desconectar una red</h2>
+    <ol>
+      <li>Ingresá a Cotorra y abrí <strong>Ajustes</strong> del negocio.</li>
+      <li>En la red que quieras (Instagram, Facebook, TikTok o YouTube), tocá <strong>Desconectar</strong>.</li>
+      <li>Cotorra borra en ese momento los tokens de acceso de esa red.</li>
+    </ol>
+    <p>También podés quitarle el acceso a Cotorra desde cada red:</p>
+    <ul>
+      <li><strong>Facebook e Instagram:</strong> Configuración → Seguridad → Apps y sitios web → Cotorra → Eliminar.</li>
+      <li><strong>TikTok:</strong> Configuración y privacidad → Seguridad → Apps y servicios → Cotorra → Quitar acceso.</li>
+      <li><strong>YouTube / Google:</strong> <a href="https://security.google.com/settings/security/permissions"
+        target="_blank" rel="noopener">Cuenta de Google → Seguridad → Apps de terceros</a> → Cotorra → Quitar acceso.</li>
+    </ul>
+
+    <h2>Borrar todos tus datos</h2>
+    <p>Escribinos a <a href="mailto:{{ legal.contacto }}?subject=Eliminar%20mis%20datos%20de%20Cotorra">{{ legal.contacto }}</a>
+      con el asunto "Eliminar mis datos" desde el email de tu cuenta. Borramos tu cuenta, los datos del negocio, la
+      biblioteca, las métricas y los tokens dentro de los 30 días y te confirmamos por email.</p>
+    <p class="suave chico">El contenido que ya se publicó en las redes queda en tu cuenta de cada red: lo podés borrar desde ahí.</p>
+{% endif %}
+
+    <p class="suave chico legal-pie">
+      <a href="/terminos">Términos</a> · <a href="/privacidad">Privacidad</a> · <a href="/eliminar-datos">Eliminar datos</a>
+    </p>
+  </article>
+</main>
+{% endblock %}
