@@ -27,15 +27,23 @@ def _npx() -> str | None:
     return shutil.which("npx") or shutil.which("npx.cmd")
 
 
+def _cli() -> list[str] | None:
+    """La CLI instalada (imagen de Docker) o, si no, npx con la versión fija (la baja la primera vez)."""
+    instalada = shutil.which("hyperframes")
+    if instalada:
+        return [instalada]
+    npx = _npx()
+    return [npx, "--yes", f"hyperframes@{VERSION}"] if npx else None
+
+
 @lru_cache(maxsize=1)
 def disponible() -> bool:
     """Hay Node y la CLI de HyperFrames responde (la primera vez npx la descarga)."""
-    npx = _npx()
-    if not npx:
+    cli = _cli()
+    if not cli:
         return False
     try:
-        r = subprocess.run([npx, "--yes", f"hyperframes@{VERSION}", "--version"], capture_output=True, text=True,
-                           timeout=300)
+        r = subprocess.run([*cli, "--version"], capture_output=True, text=True, timeout=300)
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -215,8 +223,8 @@ window.__timelines["main"] = tl;
 
 def renderizar(carpeta: Path, html_texto: str, wav: Path, medios: dict[str, Path], destino: Path) -> Path:
     """Escribe el proyecto en `carpeta` (vacía), copia audio, fuentes y medios, y renderiza con HyperFrames."""
-    npx = _npx()
-    if not npx:
+    cli = _cli()
+    if not cli:
         raise RuntimeError("no está instalado Node.js (npx)")
     (carpeta / "medios").mkdir(parents=True, exist_ok=True)
     (carpeta / "fuentes").mkdir(exist_ok=True)
@@ -228,7 +236,7 @@ def renderizar(carpeta: Path, html_texto: str, wav: Path, medios: dict[str, Path
     (carpeta / "index.html").write_text(html_texto, encoding="utf-8")
     salida = carpeta / "salida.mp4"
     # cwd = la carpeta del proyecto: la CLI lee el .env del directorio actual y no tiene que ver el de Cotorra.
-    r = subprocess.run([npx, "--yes", f"hyperframes@{VERSION}", "render", ".", "-o", "salida.mp4",
+    r = subprocess.run([*cli, "render", ".", "-o", "salida.mp4",
                         "--quality", "looks", "--fps", "30"], cwd=carpeta, capture_output=True, text=True,
                        timeout=1800, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not salida.is_file() or salida.stat().st_size == 0:

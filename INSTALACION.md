@@ -30,6 +30,22 @@ y `COTORRA_TOKEN_ESTADO` (cualquier texto largo al azar).
 Abrí `https://cotorra.cliente.com`: la primera vez pide **crear el administrador**. Creá la cuenta del cliente
 (o la tuya y después lo invitás desde **Equipo**).
 
+### Con Coolify (servidor detrás de un túnel de Cloudflare)
+
+Sin Caddy ni puertos abiertos: el HTTPS lo pone Cloudflare y Traefik (el proxy de Coolify) reparte por dominio.
+
+1. En el túnel de Cloudflare, agregá el nombre público (por ejemplo `cotorra.tudominio.com`) apuntando a
+   `http://localhost:80`.
+2. En Coolify: **New Resource → Public/Private Repository → Docker Compose**, con el archivo
+   `docker-compose.coolify.yml`.
+3. En el servicio `cotorra`, el dominio va como `http://cotorra.tudominio.com:8000` (`http`, porque el HTTPS
+   termina en Cloudflare; `:8000` es el puerto interno de la app).
+4. Completá las variables que aparecen (las mismas de `.env.example`). `COTORRA_URL_PUBLICA` va con `https://`
+   y `COTORRA_HTTPS=true`. `COTORRA_SECRETO` y `COTORRA_CLAVE_CIFRADO` pueden quedar vacías: se generan solas y
+   quedan en el volumen `datos`. **No borres ese volumen**: sin la clave no se pueden leer los tokens guardados.
+5. **Deploy.** La imagen trae Node y Chrome para el estilo Cine (HyperFrames); si algo de eso falla, los videos
+   de ese estilo salen igual, con el motor propio.
+
 ## 2. Apps de Instagram y TikTok (para los botones "Conectar")
 
 Podés usar **una sola app de Meta y una de TikTok a tu nombre para todos tus clientes**: agregás las URLs de

@@ -41,7 +41,7 @@ async def _vida(_: FastAPI):
 
 app = FastAPI(title="Cotorra", lifespan=_vida, docs_url=None, redoc_url=None)
 app.add_middleware(SessionMiddleware, secret_key=clave_app(), same_site="lax", max_age=60 * 60 * 24 * 14,
-                   https_only=dotenv_values(RAIZ / ".env").get("COTORRA_HTTPS", "").lower() == "true")
+                   https_only=oauth.ajuste("COTORRA_HTTPS").lower() == "true")
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
 
 

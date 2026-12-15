@@ -27,7 +27,8 @@ SOLO_NEGOCIO = ("IG_", "META_AD", "META_PAGE", "META_PAIS", "TIKTOK_", "YOUTUBE_
 
 def _fuente_global() -> dict[str, str]:
     valores = {k: v or "" for k, v in dotenv_values(RAIZ / ".env").items()}
-    valores.update({k: v for k, v in os.environ.items() if k.startswith(("COTORRA_", "S3_"))})
+    # Las variables del entorno (Coolify, Docker) pisan al archivo: las de Cotorra y cualquier otra que mapee a un ajuste.
+    valores.update({k: v for k, v in os.environ.items() if k.startswith(("COTORRA_", "S3_")) or k in _MAPA})
     return {k: v for k, v in valores.items() if not k.startswith(SOLO_NEGOCIO)}
 
 

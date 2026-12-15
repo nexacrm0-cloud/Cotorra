@@ -97,7 +97,7 @@ def _cine() -> None:
         for f in hiperframes.FUENTES.glob("*.woff2"):
             shutil.copy2(f, carpeta / "fuentes" / f.name)
         (carpeta / "index.html").write_text(pagina, encoding="utf-8")
-        subprocess.run([hiperframes._npx(), "--yes", f"hyperframes@{hiperframes.VERSION}", "snapshot", ".",
+        subprocess.run([*hiperframes._cli(), "snapshot", ".",
                         "--at", "2.5", "--no-end", "-o", "fotos"], cwd=carpeta, check=True, capture_output=True)
         foto = next((carpeta / "fotos").glob("frame-*.png"))
         _guardar(video.Image.open(foto), "cine")

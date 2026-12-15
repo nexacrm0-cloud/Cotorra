@@ -1,0 +1,75 @@
+# Cotorra en Coolify (servidor propio detrás de un túnel de Cloudflare).
+# A diferencia de docker-compose.yml no lleva Caddy: el HTTPS lo pone Cloudflare y Traefik (el proxy de Coolify)
+# reparte por dominio. En Coolify: Docker Compose → este archivo, dominio del servicio «cotorra»
+# http://<dominio>:8000. Las variables de abajo aparecen en Coolify para completarlas; las vacías se ignoran.
+# COTORRA_SECRETO y COTORRA_CLAVE_CIFRADO pueden quedar vacías: la app las genera una vez y las guarda en el
+# volumen «datos» (no hay que perder ese volumen: sin la clave no se leen los tokens guardados).
+services:
+  cotorra:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - COTORRA_DOMINIO=${COTORRA_DOMINIO:-}
+      - COTORRA_URL_PUBLICA=${COTORRA_URL_PUBLICA:-}
+      - COTORRA_HTTPS=${COTORRA_HTTPS:-}
+      - COTORRA_REGISTRO_ABIERTO=${COTORRA_REGISTRO_ABIERTO:-}
+      - COTORRA_MODO_PRUEBA=${COTORRA_MODO_PRUEBA:-}
+      - COTORRA_ZONA_HORARIA=${COTORRA_ZONA_HORARIA:-}
+      - COTORRA_PROVEEDOR=${COTORRA_PROVEEDOR:-}
+      - COTORRA_MODELO=${COTORRA_MODELO:-}
+      - COTORRA_MODELO_AGENTE=${COTORRA_MODELO_AGENTE:-}
+      - COTORRA_MODELO_VISION=${COTORRA_MODELO_VISION:-}
+      - COTORRA_ESFUERZO=${COTORRA_ESFUERZO:-}
+      - COTORRA_REVISAR_CALIDAD=${COTORRA_REVISAR_CALIDAD:-}
+      - COTORRA_REVISION_DOBLE=${COTORRA_REVISION_DOBLE:-}
+      - COTORRA_MAX_PUBLICACIONES_POR_CICLO=${COTORRA_MAX_PUBLICACIONES_POR_CICLO:-}
+      - COTORRA_COLA_MINIMA=${COTORRA_COLA_MINIMA:-}
+      - COTORRA_VOZ=${COTORRA_VOZ:-}
+      - COTORRA_FOTOS_LIBRES=${COTORRA_FOTOS_LIBRES:-}
+      - COTORRA_HOSTING=${COTORRA_HOSTING:-}
+      - COTORRA_SECRETO=${COTORRA_SECRETO:-}
+      - COTORRA_CLAVE_CIFRADO=${COTORRA_CLAVE_CIFRADO:-}
+      - COTORRA_TOKEN_ESTADO=${COTORRA_TOKEN_ESTADO:-}
+      - COTORRA_EMAIL_SOPORTE=${COTORRA_EMAIL_SOPORTE:-}
+      - COTORRA_SMTP_HOST=${COTORRA_SMTP_HOST:-}
+      - COTORRA_SMTP_PUERTO=${COTORRA_SMTP_PUERTO:-}
+      - COTORRA_SMTP_USUARIO=${COTORRA_SMTP_USUARIO:-}
+      - COTORRA_SMTP_CLAVE=${COTORRA_SMTP_CLAVE:-}
+      - COTORRA_SMTP_REMITENTE=${COTORRA_SMTP_REMITENTE:-}
+      - COTORRA_LEGAL_RESPONSABLE=${COTORRA_LEGAL_RESPONSABLE:-}
+      - COTORRA_LEGAL_CONTACTO=${COTORRA_LEGAL_CONTACTO:-}
+      - COTORRA_LEGAL_PAIS=${COTORRA_LEGAL_PAIS:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_BASE_URL=${GROQ_BASE_URL:-}
+      - OLLAMA_API_KEY=${OLLAMA_API_KEY:-}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-}
+      - ELEVENLABS_MODELO=${ELEVENLABS_MODELO:-}
+      - PEXELS_API_KEY=${PEXELS_API_KEY:-}
+      - OAUTH_GOOGLE_CLIENT_ID=${OAUTH_GOOGLE_CLIENT_ID:-}
+      - OAUTH_GOOGLE_CLIENT_SECRET=${OAUTH_GOOGLE_CLIENT_SECRET:-}
+      - OAUTH_FACEBOOK_APP_ID=${OAUTH_FACEBOOK_APP_ID:-}
+      - OAUTH_FACEBOOK_APP_SECRET=${OAUTH_FACEBOOK_APP_SECRET:-}
+      - OAUTH_FACEBOOK_CONFIG_ID=${OAUTH_FACEBOOK_CONFIG_ID:-}
+      - OAUTH_INSTAGRAM_APP_ID=${OAUTH_INSTAGRAM_APP_ID:-}
+      - OAUTH_INSTAGRAM_APP_SECRET=${OAUTH_INSTAGRAM_APP_SECRET:-}
+      - OAUTH_INSTAGRAM_CONFIG_ID=${OAUTH_INSTAGRAM_CONFIG_ID:-}
+      - OAUTH_TIKTOK_CLIENT_KEY=${OAUTH_TIKTOK_CLIENT_KEY:-}
+      - OAUTH_TIKTOK_CLIENT_SECRET=${OAUTH_TIKTOK_CLIENT_SECRET:-}
+      - S3_BUCKET=${S3_BUCKET:-}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
+      - S3_URL_PUBLICA=${S3_URL_PUBLICA:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+    volumes:
+      - negocios:/app/negocios
+      - datos:/app/datos
+      - respaldos:/app/respaldos
+
+volumes:
+  negocios:
+  datos:
+  respaldos:
