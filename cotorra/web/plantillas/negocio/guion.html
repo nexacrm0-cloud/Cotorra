@@ -1,12 +1,13 @@
 {% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import ic %}
 {% block seccion %}
-<p><a href="/n/{{ slug }}/contenido">← Volver a Contenido</a></p>
-<h1>Editar guion</h1>
-<p class="suave">{{ g.titulo }} · <span class="etiqueta {{ g.etapa }}">{{ g.etapa|etapa }}</span></p>
+<p><a class="boton secundario chico" href="/n/{{ slug }}/contenido">{{ ic('volver', 'chico') }} Volver a Contenido</a></p>
+<div class="cabecera"><div><h1>Editar guion</h1>
+<p class="suave">{{ g.titulo }} · <span class="etiqueta {{ g.etapa }}">{{ g.etapa|etapa }}</span></p></div></div>
 
 <form method="post" action="/n/{{ slug }}/guion/{{ nombre }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <div class="tarjeta">
+  <div class="bloque">
     <div class="fila">
       <div class="campo"><label for="estilo">Estilo visual</label>
         <select id="estilo" name="estilo">
@@ -28,8 +29,8 @@
 
   {% for e in g.escenas %}
   {% set i = loop.index0 %}
-  <div class="tarjeta">
-    <h2>Escena {{ loop.index }} <span class="etiqueta">{{ {'gancho': 'Gancho', 'desarrollo': 'Desarrollo', 'cierre': 'Cierre'}[e.tipo] }}</span></h2>
+  <div class="bloque">
+    <h2><span>Escena {{ loop.index }}</span> <span class="etiqueta">{{ {'gancho': 'Gancho', 'desarrollo': 'Desarrollo', 'cierre': 'Cierre'}[e.tipo] }}</span></h2>
     <div class="campo"><label for="texto_{{ i }}">Texto en pantalla <span class="ayuda">corto: se lee en 1 segundo</span></label>
       <input id="texto_{{ i }}" type="text" name="texto_{{ i }}" value="{{ e.texto_pantalla }}" maxlength="160" required></div>
     <div class="fila">
@@ -39,7 +40,7 @@
         <select id="medio_{{ i }}" name="medio_{{ i }}">
           <option value="">Colores de la marca</option>
           {% for item in items %}
-            <option value="{{ item.archivo }}" {{ 'selected' if e.medio == item.archivo }}>{{ '🎞️' if item.tipo == 'clip' else '📷' }} {{ (item.descripcion or item.archivo)[:70] }}</option>
+            <option value="{{ item.archivo }}" {{ 'selected' if e.medio == item.archivo }}>{{ 'Clip ·' if item.tipo == 'clip' else 'Foto ·' }} {{ (item.descripcion or item.archivo)[:70] }}</option>
           {% endfor %}
         </select></div>
     </div>
@@ -51,11 +52,11 @@
       </select></div>
     {% endif %}
     <div class="campo"><label for="narracion_{{ i }}">Voz en off</label>
-      <textarea id="narracion_{{ i }}" name="narracion_{{ i }}" style="min-height:70px">{{ e.narracion }}</textarea></div>
+      <textarea id="narracion_{{ i }}" name="narracion_{{ i }}" style="min-height:76px">{{ e.narracion }}</textarea></div>
   </div>
   {% endfor %}
 
-  <button class="boton grande">Guardar y volver a generar</button>
-  <p class="suave chico" style="margin-top:10px">La pieza vuelve a "Para aprobar" cuando termine de generarse.</p>
+  <div class="guardar-fijo"><button class="boton grande">{{ ic('revisar') }} Guardar y volver a generar</button></div>
+  <p class="suave chico" style="margin-top:12px">La pieza vuelve a "Para aprobar" cuando termine de generarse.</p>
 </form>
 {% endblock %}

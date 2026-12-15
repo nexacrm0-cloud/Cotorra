@@ -1,3 +1,7 @@
+{% macro ic(nombre, clase='') -%}
+<svg class="ic {{ clase }}" aria-hidden="true" focusable="false"><use href="#i-{{ nombre }}"/></svg>
+{%- endmacro %}
+
 {% macro tipo_trabajo(t) -%}
 {{ {'estrategia': 'Armando la estrategia', 'crear': 'Creando contenido', 'ciclo': 'Ciclo del agente',
     'revisar': 'Revisando la estrategia', 'objetivo': 'Rearmando la estrategia', 'metricas': 'Actualizando métricas',
@@ -8,20 +12,32 @@
 {% macro kpi(nombre, actual, anterior, pct=false) -%}
 <div class="kpi">
   <div class="nombre">{{ nombre }}</div>
-  <div class="valor">{% if actual is none %}–{% elif pct %}{{ '%.1f' % (actual * 100) }}%{% else %}{{ '{:,}'.format(actual).replace(',', '.') }}{% endif %}</div>
+  <div class="valor">{% if actual is none %}–{% elif pct %}{{ ('%.1f' % (actual * 100)).replace('.', ',') }}%{% else %}{{ '{:,}'.format(actual).replace(',', '.') }}{% endif %}</div>
   {% if actual is not none and anterior %}
     {% set d = (actual - anterior) / anterior * 100 %}
     <div class="delta {{ 'sube' if d >= 0 else 'baja' }}">{{ '▲' if d >= 0 else '▼' }} {{ '%.0f' % (d|abs) }}% vs. semana anterior</div>
-  {% else %}<div class="delta suave">sin comparación aún</div>{% endif %}
+  {% else %}<div class="delta suave">Sin comparación aún</div>{% endif %}
 </div>
 {%- endmacro %}
 
-{% macro medios(slug, carpeta, p) -%}
+{% macro medios(slug, carpeta, p, autoplay=false) -%}
 {% if p.videos %}
-  <video controls preload="metadata" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.videos[0].name }}"></video>
+  <video {% if autoplay %}muted loop playsinline preload="metadata" data-feed{% else %}controls preload="metadata"{% endif %} src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.videos[0].name }}"></video>
 {% elif p.imagenes|length > 1 %}
-  <div class="carrusel">{% for img in p.imagenes %}<img loading="lazy" alt="Diapositiva {{ loop.index }}" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ img.name }}">{% endfor %}</div>
+  <div class="carrusel" tabindex="0" aria-label="Carrusel de {{ p.imagenes|length }} diapositivas">{% for img in p.imagenes %}<img loading="lazy" alt="Diapositiva {{ loop.index }}" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ img.name }}">{% endfor %}</div>
 {% elif p.imagenes %}
   <img class="portada" alt="" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.imagenes[0].name }}">
 {% endif %}
+{%- endmacro %}
+
+{% macro miniatura(slug, carpeta, p) -%}
+{% if p.videos %}<video muted preload="metadata" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.videos[0].name }}#t=1"></video>
+{% elif p.imagenes %}<img alt="" loading="lazy" src="/n/{{ slug }}/archivo/{{ carpeta }}/{{ p.nombre }}/{{ p.imagenes[0].name }}">
+{% else %}<span></span>{% endif %}
+{%- endmacro %}
+
+{% macro fecha_corta(f) -%}
+{%- if f -%}
+{{ f[8:10] }}/{{ f[5:7] }} · {{ f[11:16] }}
+{%- endif -%}
 {%- endmacro %}

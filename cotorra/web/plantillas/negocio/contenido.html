@@ -1,49 +1,39 @@
 {% extends "negocio/base_negocio.html" %}
-{% from "macros.html" import medios %}
-{% macro tarjeta_pieza(p, carpeta, editable) -%}
+{% from "macros.html" import medios, ic %}
+
+{% macro titulo_de(p) -%}{{ (p.brief.split('\n')[0] or p.nombre).lstrip('# ') }}{%- endmacro %}
+
+{% macro editar_textos(p) -%}
+<details>
+  <summary>Ver guion y editar textos</summary>
+  <div class="guion">{{ p.brief }}</div>
+  <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/guardar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="ig-{{ p.nombre }}">Texto Instagram</label><textarea id="ig-{{ p.nombre }}" name="texto_instagram">{{ p.textos.get('instagram', '') }}</textarea>
+    <label for="tt-{{ p.nombre }}">Texto TikTok</label><textarea id="tt-{{ p.nombre }}" name="texto_tiktok">{{ p.textos.get('tiktok', '') }}</textarea>
+    <label for="f-{{ p.nombre }}">Fecha y hora</label>
+    <input id="f-{{ p.nombre }}" type="datetime-local" name="fecha" value="{{ (p.fecha or '')[:16] }}">
+    <button class="boton secundario chico" style="margin-top:12px">Guardar cambios</button>
+  </form>
+</details>
+{%- endmacro %}
+
+{# Una pieza del estante: programada o publicada #}
+{% macro ficha(p, carpeta, editable) -%}
 <div class="pieza">
-  {{ medios(slug, carpeta, p) }}
+  <div class="medio">
+    {{ medios(slug, carpeta, p) }}
+    {% if p.fecha %}<div class="velo"></div>
+    <div class="pie"><div class="fecha">{{ p.fecha[8:10] }}/{{ p.fecha[5:7] }}</div><small>{{ p.fecha[11:16] }} h · {{ p.tipo }}</small></div>{% endif %}
+  </div>
   <div class="cuerpo">
-    <div>
-      {% if p.etapa %}<span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>{% endif %}
-      <span class="etiqueta">{{ p.tipo }}</span>
-      {% if p.espera_aprobacion %}<span class="etiqueta amarilla">para aprobar</span>{% endif %}
-    </div>
-    <div class="titulo">{{ (p.brief.split('\n')[0] or p.nombre).lstrip('# ') }}</div>
-    {% if p.fecha %}<div class="chico suave">📅 {{ p.fecha.replace('T', ' ') }}</div>{% endif %}
-    {% if p.avisos and not p.aprobado %}
-    <div class="aviso-revision chico">
-      <strong>⚠️ Revisalo antes de aprobar</strong> (no se publica sola hasta que la apruebes):
-      <ul>{% for a in p.avisos %}<li>{{ a }}</li>{% endfor %}</ul>
-      {% if editable and p.tiene_guion %}
-      <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/revisar" style="margin-top:6px">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">↻ Revisar de nuevo</button></form>
-      {% endif %}
-    </div>
-    {% endif %}
-    {% if p.correcciones %}
-    <details class="chico suave"><summary>✓ Revisada: se corrigieron {{ p.correcciones|length }} cosa{{ 's' if p.correcciones|length > 1 }}</summary>
-      <ul>{% for c in p.correcciones %}<li>{{ c }}</li>{% endfor %}</ul></details>
-    {% endif %}
+    <div class="etiquetas">{% if p.etapa %}<span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>{% endif %}
+      {% if not p.fecha %}<span class="etiqueta">{{ p.tipo }}</span>{% endif %}</div>
+    <div class="titulo">{{ titulo_de(p) }}</div>
     {% if editable %}
-      {% if p.tiene_guion %}<a class="boton secundario chico" href="/n/{{ slug }}/guion/{{ p.nombre }}" style="align-self:flex-start">✏️ Editar guion y video</a>{% endif %}
-      <details>
-        <summary>Ver guion y editar textos</summary>
-        <div class="chico" style="white-space:pre-wrap; margin:8px 0">{{ p.brief }}</div>
-        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/guardar">
-          <input type="hidden" name="csrf" value="{{ csrf }}">
-          <label class="chico">Texto Instagram</label><textarea name="texto_instagram">{{ p.textos.get('instagram', '') }}</textarea>
-          <label class="chico" style="margin-top:8px">Texto TikTok</label><textarea name="texto_tiktok">{{ p.textos.get('tiktok', '') }}</textarea>
-          <label class="chico" style="margin-top:8px">Fecha y hora</label>
-          <input type="datetime-local" name="fecha" value="{{ (p.fecha or '')[:16] }}">
-          <button class="boton secundario chico" style="margin-top:8px">Guardar cambios</button>
-        </form>
-      </details>
+      {{ editar_textos(p) }}
       <div class="acciones">
-        {% if p.espera_aprobacion %}
-        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}">
-          <button class="boton chico">✓ Aprobar</button></form>
-        {% endif %}
+        {% if p.tiene_guion %}<a class="boton secundario chico" href="/n/{{ slug }}/guion/{{ p.nombre }}">{{ ic('editar', 'chico') }} Editar guion</a>{% endif %}
         <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/descartar" onsubmit="return confirm('¿Descartar esta pieza?')">
           <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro chico">Descartar</button></form>
       </div>
@@ -51,17 +41,99 @@
   </div>
 </div>
 {%- endmacro %}
+
 {% block seccion %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
-  <h1 style="margin:0">Contenido</h1>
-  <form method="post" action="/n/{{ slug }}/trabajo/crear">
-    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/n/{{ slug }}/contenido">
-    <input type="hidden" name="cantidad" value="3"><button class="boton">🎬 Crear 3 videos</button></form>
+<div class="feed-cabecera">
+  <div>
+    <h1>Para aprobar{% if por_aprobar %} <span class="cuenta">{{ por_aprobar|length }}</span>{% endif %}</h1>
+    <p class="suave" style="margin:10px 0 0">Nada se publica sin tu visto bueno.
+      {% if not cfg.aprobacion_manual %}(La aprobación manual está desactivada en Ajustes.){% endif %}</p>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    {% if por_aprobar|length > 1 %}
+    <span class="atajo">Pasalas con <kbd>↑</kbd> <kbd>↓</kbd></span>
+    <div class="feed-nav">
+      <button type="button" data-ir="-1" aria-label="Pieza anterior">{{ ic('arriba') }}</button>
+      <button type="button" data-ir="1" aria-label="Pieza siguiente">{{ ic('abajo') }}</button>
+    </div>
+    {% endif %}
+    <form method="post" action="/n/{{ slug }}/trabajo/crear">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/n/{{ slug }}/contenido">
+      <input type="hidden" name="cantidad" value="3"><button class="boton">{{ ic('crear') }} Crear 3 videos</button></form>
+  </div>
 </div>
 
-<details class="tarjeta">
-  <summary style="cursor:pointer; font-weight:700">⬆️ Subir un video o fotos ya terminados</summary>
-  <form method="post" action="/n/{{ slug }}/contenido/subir" enctype="multipart/form-data" style="margin-top:14px">
+{% if por_aprobar %}
+<div class="feed-marco">
+  <div class="feed" id="feed" tabindex="-1">
+    {% for p in por_aprobar %}
+    <article class="toma" aria-label="Pieza {{ loop.index }} de {{ por_aprobar|length }}: {{ titulo_de(p) }}">
+      <div class="medio">
+        {{ medios(slug, 'pendiente', p, autoplay=true) }}
+        <div class="velo"></div>
+        <div class="pie">{{ ic('contenido', 'chico') }} {{ perfil.usuario_instagram or perfil.nombre }} · {{ p.tipo }}</div>
+      </div>
+
+      <div class="riel">
+        {% if p.espera_aprobacion %}
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="accion aprobar"><span class="circulo">{{ ic('check') }}</span>Aprobar</button></form>
+        {% endif %}
+        {% if p.tiene_guion %}
+        <a class="accion" href="/n/{{ slug }}/guion/{{ p.nombre }}"><span class="circulo">{{ ic('editar') }}</span>Editar</a>
+        {% endif %}
+        {% if p.avisos and not p.aprobado and p.tiene_guion %}
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/revisar"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="accion"><span class="circulo">{{ ic('revisar') }}</span>Revisar</button></form>
+        {% endif %}
+        {% if p.videos %}
+        <button type="button" class="accion" data-sonido aria-pressed="false"><span class="circulo">{{ ic('mudo') }}</span><span>Sonido</span></button>
+        {% endif %}
+        <form method="post" action="/n/{{ slug }}/contenido/{{ p.nombre }}/descartar" onsubmit="return confirm('¿Descartar esta pieza?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="accion descartar"><span class="circulo">{{ ic('descartar') }}</span>Descartar</button></form>
+      </div>
+
+      <div class="ficha-info">
+        <div class="arriba etiquetas">
+          {% if p.etapa %}<span class="etiqueta {{ p.etapa }}">{{ p.etapa|etapa }}</span>{% endif %}
+          <span class="etiqueta">{{ p.tipo }}</span>
+        </div>
+        <div class="titulo">{{ titulo_de(p) }}</div>
+        <div class="meta">
+          {% if p.fecha %}<span>{{ ic('calendario', 'chico') }} {{ p.fecha[8:10] }}/{{ p.fecha[5:7] }} · {{ p.fecha[11:16] }} h</span>{% else %}<span>{{ ic('calendario', 'chico') }} Sin horario: sale en el próximo ciclo</span>{% endif %}
+          <span class="suave">{{ loop.index }} de {{ por_aprobar|length }}</span>
+        </div>
+        {% if p.avisos and not p.aprobado %}
+        <div class="aviso-revision chico">
+          <strong>{{ ic('alerta', 'chico') }} Revisala antes de aprobar</strong> (no se publica sola hasta que la apruebes):
+          <ul>{% for a in p.avisos %}<li>{{ a }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if p.correcciones %}
+        <details class="chico"><summary>Revisada: se corrigieron {{ p.correcciones|length }} cosa{{ 's' if p.correcciones|length > 1 }}</summary>
+          <ul>{% for c in p.correcciones %}<li>{{ c }}</li>{% endfor %}</ul></details>
+        {% endif %}
+        {{ editar_textos(p) }}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if por_aprobar|length > 1 %}
+  <div class="indice" aria-hidden="true">{% for p in por_aprobar %}<button type="button" tabindex="-1" data-a="{{ loop.index0 }}"></button>{% endfor %}</div>
+  {% endif %}
+</div>
+{% else %}
+  <div class="bloque vacio">
+    {{ ic('check') }}
+    <strong>Todo aprobado</strong>
+    <p>No hay nada esperando tu aprobación.</p>
+  </div>
+{% endif %}
+
+<details class="bloque desplegable" style="margin-top:24px">
+  <summary>{{ ic('subir', 'chico') }} Subir un video o fotos ya terminados</summary>
+  <form method="post" action="/n/{{ slug }}/contenido/subir" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <p class="suave chico">Por ejemplo, un video premium hecho aparte. Entra a la cola ya aprobado y Cotorra lo publica y lo mide como cualquier otro.</p>
     <div class="fila">
@@ -84,28 +156,68 @@
   </form>
 </details>
 
-<div class="tarjeta">
-  <h2>Para aprobar</h2>
-  {% if por_aprobar %}
-    <p class="suave chico">Nada se publica sin tu visto bueno.
-      {% if not cfg.aprobacion_manual %}(La aprobación manual está desactivada en Ajustes.){% endif %}</p>
-    <div class="grilla">{% for p in por_aprobar %}{{ tarjeta_pieza(p, 'pendiente', true) }}{% endfor %}</div>
-  {% else %}
-    <div class="vacio"><div class="grande">✅</div>No hay nada esperando tu aprobación.</div>
-  {% endif %}
-</div>
-
-<div class="tarjeta">
+<section style="margin-top:40px">
   <h2>Programado</h2>
   {% if en_cola %}
-    <div class="grilla">{% for p in en_cola %}{{ tarjeta_pieza(p, 'pendiente', true) }}{% endfor %}</div>
+    <div class="estante">{% for p in en_cola %}{{ ficha(p, 'pendiente', true) }}{% endfor %}</div>
   {% else %}<p class="suave">No hay publicaciones programadas.</p>{% endif %}
-</div>
+</section>
 
-<div class="tarjeta">
+<section style="margin-top:40px">
   <h2>Publicado</h2>
   {% if publicadas %}
-    <div class="grilla">{% for p in publicadas %}{{ tarjeta_pieza(p, 'publicado', false) }}{% endfor %}</div>
+    <div class="estante">{% for p in publicadas %}{{ ficha(p, 'publicado', false) }}{% endfor %}</div>
   {% else %}<p class="suave">Todavía no se publicó nada.</p>{% endif %}
-</div>
+</section>
+
+{% if por_aprobar %}
+<script>
+  // Feed para aprobar: una pieza por pantalla, se reproduce la que está a la vista.
+  (function () {
+    const feed = document.getElementById('feed');
+    const tomas = [...feed.querySelectorAll('.toma')];
+    const puntos = [...document.querySelectorAll('.indice button')];
+    const nav = [...document.querySelectorAll('[data-ir]')];
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let actual = 0, conSonido = false;
+
+    function marcar(i) {
+      actual = i;
+      puntos.forEach((b, j) => b.setAttribute('aria-current', j === i ? 'true' : 'false'));
+      if (nav.length) { nav[0].disabled = i === 0; nav[1].disabled = i === tomas.length - 1; }
+      tomas.forEach((t, j) => {
+        const v = t.querySelector('video[data-feed]');
+        if (!v) return;
+        if (j === i && !quieto) { v.muted = !conSonido; v.play().catch(() => {}); } else v.pause();
+      });
+    }
+    function ir(i) {
+      i = Math.max(0, Math.min(tomas.length - 1, i));
+      tomas[i].scrollIntoView({behavior: quieto ? 'auto' : 'smooth', block: 'start'});
+    }
+    const obs = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) marcar(tomas.indexOf(e.target));
+    }), {root: feed, threshold: .6});
+    tomas.forEach(t => obs.observe(t));
+
+    nav.forEach(b => b.addEventListener('click', () => ir(actual + Number(b.dataset.ir))));
+    puntos.forEach(b => b.addEventListener('click', () => ir(Number(b.dataset.a))));
+    document.addEventListener('keydown', e => {
+      if (e.target.closest('input, textarea, select, [contenteditable]') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); ir(actual + 1); }
+      if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); ir(actual - 1); }
+    });
+    feed.querySelectorAll('video[data-feed]').forEach(v => v.addEventListener('click', () => v.paused ? v.play() : v.pause()));
+    feed.querySelectorAll('[data-sonido]').forEach(b => b.addEventListener('click', () => {
+      conSonido = !conSonido;
+      feed.querySelectorAll('[data-sonido]').forEach(x => {
+        x.setAttribute('aria-pressed', conSonido);
+        x.querySelector('use').setAttribute('href', conSonido ? '#i-sonido' : '#i-mudo');
+      });
+      marcar(actual);
+    }));
+    marcar(0);
+  })();
+</script>
+{% endif %}
 {% endblock %}

@@ -2,52 +2,62 @@
 {% block titulo %}Nuevo negocio{% endblock %}
 {% block cuerpo %}
 <main class="contenedor angosto">
-  <h1>Contanos de tu negocio</h1>
-  <p class="suave">Con esto Cotorra hace el diagnóstico y arma tu estrategia. Cuanto más concreto, mejor.</p>
-  <form method="post" action="/negocios/nuevo" class="tarjeta">
+  <div class="cabecera">
+    <div>
+      <h1>Contanos de tu negocio</h1>
+      <p class="suave">Con esto Cotorra hace el diagnóstico y arma tu estrategia. Cuanto más concreto, mejor.</p>
+    </div>
+  </div>
+  <form method="post" action="/negocios/nuevo">
     <input type="hidden" name="csrf" value="{{ csrf }}">
 
-    <h2>¿Qué te está costando hoy en redes?</h2>
-    <div class="opciones">
-      <label class="opcion"><input type="radio" name="problema" value="alcance">
-        <span><em>🚀</em><strong>No soy viral</strong>Casi nadie ve mis videos o no crezco en seguidores.</span></label>
-      <label class="opcion"><input type="radio" name="problema" value="ventas">
-        <span><em>💰</em><strong>No vendo</strong>Me ven, pero no me compran ni me consultan.</span></label>
-      <label class="opcion"><input type="radio" name="problema" value="ambos" checked>
-        <span><em>🎯</em><strong>Las dos cosas</strong>Necesito llegar a más gente y vender más.</span></label>
-    </div>
-    <div class="campo">
-      <label for="situacion">Contalo con tus palabras <span class="ayuda">seguidores, vistas por video, ventas, qué probaste</span></label>
-      <textarea id="situacion" name="situacion" placeholder="Ej: tengo 1.800 seguidores, los reels no pasan de 300 vistas y casi todas las ventas son por recomendación."></textarea>
+    <div class="bloque">
+      <h2>¿Qué te está costando hoy en redes?</h2>
+      <div class="opciones" role="radiogroup" aria-label="Problema principal">
+        <label class="opcion"><input type="radio" name="problema" value="alcance">
+          <span><strong>No soy viral</strong>Casi nadie ve mis videos o no crezco en seguidores.</span></label>
+        <label class="opcion"><input type="radio" name="problema" value="ventas">
+          <span><strong>No vendo</strong>Me ven, pero no me compran ni me consultan.</span></label>
+        <label class="opcion"><input type="radio" name="problema" value="ambos" checked>
+          <span><strong>Las dos cosas</strong>Necesito llegar a más gente y vender más.</span></label>
+      </div>
+      <div class="campo" style="margin-bottom:0">
+        <label for="situacion">Contalo con tus palabras <span class="ayuda">seguidores, vistas por video, ventas, qué probaste</span></label>
+        <textarea id="situacion" name="situacion" placeholder="Ej: tengo 1.800 seguidores, los reels no pasan de 300 vistas y casi todas las ventas son por recomendación."></textarea>
+      </div>
     </div>
 
-    <h2 style="margin-top:28px">Tu negocio</h2>
-    <div class="fila">
-      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" type="text" name="nombre" required></div>
-      <div class="campo"><label for="nicho">Rubro o nicho</label>
-        <input id="nicho" type="text" name="nicho" required placeholder="Ej: cafetería de especialidad"></div>
-    </div>
-    <div class="campo"><label for="descripcion">¿Qué vendés u ofrecés? ¿Qué te diferencia?</label>
-      <textarea id="descripcion" name="descripcion"></textarea></div>
-    <div class="fila">
-      <div class="campo"><label for="ubicacion">Ciudad y país</label>
-        <input id="ubicacion" type="text" name="ubicacion" placeholder="Ej: Rosario, Argentina"></div>
-      <div class="campo"><label for="publico">¿A quién le vendés? <span class="ayuda">(opcional)</span></label>
-        <input id="publico" type="text" name="publico"></div>
-    </div>
-    <div class="fila">
-      <div class="campo"><label for="ig">Usuario de Instagram</label><input id="ig" type="text" name="usuario_instagram" placeholder="@"></div>
-      <div class="campo"><label for="tt">Usuario de TikTok</label><input id="tt" type="text" name="usuario_tiktok" placeholder="@"></div>
-    </div>
-    <details style="margin-bottom:16px">
-      <summary class="suave" style="cursor:pointer; margin-bottom:12px">Más detalles (opcional)</summary>
+    <div class="bloque">
+      <h2>Tu negocio</h2>
       <div class="fila">
-        <div class="campo"><label for="tono">Tono</label><input id="tono" type="text" name="tono" placeholder="Ej: cercano y con humor"></div>
-        <div class="campo"><label for="colores">Colores de marca</label><input id="colores" type="text" name="colores" placeholder="Ej: #1B1410 #F2A65A"></div>
+        <div class="campo"><label for="nombre">Nombre</label><input id="nombre" type="text" name="nombre" required></div>
+        <div class="campo"><label for="nicho">Rubro o nicho</label>
+          <input id="nicho" type="text" name="nicho" required placeholder="Ej: cafetería de especialidad"></div>
       </div>
-      <div class="campo"><label for="notas">Algo más que debamos saber</label>
-        <textarea id="notas" name="notas" placeholder="Promos vigentes, temas que no querés tocar, etc."></textarea></div>
-    </details>
+      <div class="campo"><label for="descripcion">¿Qué vendés u ofrecés? ¿Qué te diferencia?</label>
+        <textarea id="descripcion" name="descripcion"></textarea></div>
+      <div class="fila">
+        <div class="campo"><label for="ubicacion">Ciudad y país</label>
+          <input id="ubicacion" type="text" name="ubicacion" placeholder="Ej: Rosario, Argentina"></div>
+        <div class="campo"><label for="publico">¿A quién le vendés? <span class="ayuda">(opcional)</span></label>
+          <input id="publico" type="text" name="publico"></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label for="ig">Usuario de Instagram</label><input id="ig" type="text" name="usuario_instagram" placeholder="@"></div>
+        <div class="campo"><label for="tt">Usuario de TikTok</label><input id="tt" type="text" name="usuario_tiktok" placeholder="@"></div>
+      </div>
+      <details>
+        <summary>Más detalles (opcional)</summary>
+        <div style="margin-top:16px">
+          <div class="fila">
+            <div class="campo"><label for="tono">Tono</label><input id="tono" type="text" name="tono" placeholder="Ej: cercano y con humor"></div>
+            <div class="campo"><label for="colores">Colores de marca</label><input id="colores" type="text" name="colores" placeholder="Ej: #1B1410 #F2A65A"></div>
+          </div>
+          <div class="campo"><label for="notas">Algo más que debamos saber</label>
+            <textarea id="notas" name="notas" placeholder="Promos vigentes, temas que no querés tocar, etc."></textarea></div>
+        </div>
+      </details>
+    </div>
     <button class="boton grande">Armar mi estrategia</button>
   </form>
 </main>

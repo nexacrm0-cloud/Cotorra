@@ -9,3 +9,4 @@ respaldos/
 pruebas_modelos/
 .claude/
 *.pyc
+!cotorra/web/static/muestras/

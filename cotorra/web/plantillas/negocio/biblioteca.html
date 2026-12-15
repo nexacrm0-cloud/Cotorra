@@ -1,10 +1,11 @@
 {% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import ic %}
 {% block seccion %}
-<h1>Biblioteca</h1>
+<div class="cabecera"><div><h1>Biblioteca</h1>
 <p class="suave">Fotos y clips reales del negocio: el local, los productos, el equipo, el proceso. Cotorra los usa de fondo
-  en las escenas donde corresponden, y los videos con material real suelen rendir mucho mejor.</p>
+  en las escenas donde corresponden, y los videos con material real suelen rendir mucho mejor.</p></div></div>
 
-<div class="tarjeta">
+<div class="bloque">
   <h2>Subir fotos o clips</h2>
   <form method="post" action="/n/{{ slug }}/biblioteca" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -12,29 +13,31 @@
       <input id="archivos" type="file" name="archivos" multiple required accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.m4v"></div>
     <div class="campo"><label for="descripcion">Descripción <span class="ayuda">(opcional, si subís uno solo: si la dejás vacía, Cotorra la escribe mirando la imagen)</span></label>
       <input id="descripcion" type="text" name="descripcion" placeholder="Ej: barista sirviendo un flat white en la barra"></div>
-    <button class="boton" id="subir">Subir</button>
-    <span class="suave chico" id="subiendo" hidden>Subiendo y procesando… los clips tardan un poco.</span>
+    <button class="boton" id="subir">{{ ic('subir') }} Subir</button>
+    <span class="suave chico" id="subiendo" hidden style="margin-left:10px">Subiendo y procesando… los clips tardan un poco.</span>
   </form>
 </div>
 
-<div class="tarjeta">
-  <h2>En la biblioteca <span class="chico suave">{{ items|length }} archivo(s)</span></h2>
+<section style="margin-top:36px">
+  <div class="titulo-bloque" style="margin-bottom:16px"><h2>En la biblioteca</h2><span class="chico suave">{{ items|length }} archivo{{ 's' if items|length != 1 }}</span></div>
   {% if items %}
   <div class="grilla">
     {% for i in items %}
-    <div class="pieza">
+    <div class="archivo">
+      <div class="medio">
       {% if i.tipo == 'clip' %}
         <video muted loop playsinline preload="none" poster="/n/{{ slug }}/biblioteca-archivo/{{ i.archivo }}?mini=1"
                src="/n/{{ slug }}/biblioteca-archivo/{{ i.archivo }}" onmouseenter="this.play()" onmouseleave="this.pause()"></video>
       {% else %}
-        <img class="portada" loading="lazy" alt="{{ i.descripcion }}" src="/n/{{ slug }}/biblioteca-archivo/{{ i.archivo }}?mini=1">
+        <img loading="lazy" alt="{{ i.descripcion }}" src="/n/{{ slug }}/biblioteca-archivo/{{ i.archivo }}?mini=1">
       {% endif %}
-      <div class="cuerpo">
-        <div><span class="etiqueta">{{ 'Clip · ' ~ i.duracion ~ ' s' if i.tipo == 'clip' else 'Foto' }}</span>
+        <div class="etiquetas"><span class="etiqueta">{{ 'Clip · ' ~ i.duracion ~ ' s' if i.tipo == 'clip' else 'Foto' }}</span>
           {% if i.libre %}<span class="etiqueta amarilla" title="Foto libre ({{ i.licencia }}, {{ i.fuente }}){{ ' · ' ~ i.autor if i.autor }}: ilustrativa, Cotorra no la presenta como tuya">Foto libre</span>{% endif %}</div>
+      </div>
+      <div class="cuerpo">
         <form method="post" action="/n/{{ slug }}/biblioteca/{{ i.archivo }}/guardar">
           <input type="hidden" name="csrf" value="{{ csrf }}">
-          <textarea name="descripcion" style="min-height:64px" placeholder="{{ 'Cotorra está escribiendo la descripción…' if trabajos_activos else 'Describí qué se ve' }}">{{ i.descripcion }}</textarea>
+          <textarea name="descripcion" aria-label="Descripción" placeholder="{{ 'Cotorra está escribiendo la descripción…' if trabajos_activos else 'Describí qué se ve' }}">{{ i.descripcion }}</textarea>
           <div class="acciones" style="margin-top:8px">
             <button class="boton secundario chico">Guardar</button>
             <button class="boton peligro chico" formaction="/n/{{ slug }}/biblioteca/{{ i.archivo }}/eliminar"
@@ -46,9 +49,9 @@
     {% endfor %}
   </div>
   {% else %}
-    <div class="vacio"><div class="grande">📷</div>Todavía no hay fotos ni clips. Subí aunque sea 5 o 6: el local, tus productos y vos trabajando.</div>
+    <div class="bloque vacio">{{ ic('biblioteca') }}<strong>Todavía vacía</strong>Subí aunque sea 5 o 6 fotos o clips: el local, tus productos y vos trabajando.</div>
   {% endif %}
-</div>
+</section>
 <script>
   document.querySelector('form[enctype]').addEventListener('submit', () => {
     document.getElementById('subir').disabled = true;

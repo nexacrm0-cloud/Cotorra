@@ -1,37 +1,47 @@
 {% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import ic %}
 {% block seccion %}
-<h1>Promociones</h1>
-<div class="tarjeta">
-  <p>Cotorra propone promocionar solo lo que ya funcionó sin pagar. Topes de este negocio:
-    <strong>{{ cfg.presupuesto_diario_max }}</strong> por día, <strong>{{ cfg.dias_max }}</strong> días como máximo y
-    <strong>{{ cfg.gasto_mensual_max }}</strong> por mes. Ya comprometido este mes: <strong>{{ '%.2f' % comprometido }}</strong>.</p>
-  <p class="chico suave">Modo: {{ 'te pide aprobación antes de gastar' if cfg.modo_promocion == 'proponer' else 'lanza solo dentro de los topes' }}.
-    Cambialo en <a href="/n/{{ slug }}/ajustes">Ajustes</a>.</p>
+<div class="cabecera">
+  <div><h1>Promociones</h1>
+    <p class="suave">Cotorra propone promocionar solo lo que ya funcionó sin pagar.
+      Modo: {{ 'te pide aprobación antes de gastar' if cfg.modo_promocion == 'proponer' else 'lanza solo dentro de los topes' }}.
+      Cambialo en <a href="/n/{{ slug }}/ajustes">Ajustes</a>.</p></div>
 </div>
-<div class="tarjeta">
+
+<div class="numeros cuatro" style="margin-bottom:36px">
+  <div class="kpi"><div class="nombre">Máximo por día</div><div class="valor">{{ cfg.presupuesto_diario_max }}</div></div>
+  <div class="kpi"><div class="nombre">Días como máximo</div><div class="valor">{{ cfg.dias_max }}</div></div>
+  <div class="kpi"><div class="nombre">Máximo por mes</div><div class="valor">{{ cfg.gasto_mensual_max }}</div></div>
+  <div class="kpi"><div class="nombre">Comprometido este mes</div><div class="valor" style="color:var(--pico)">{{ ('%.2f' % comprometido).replace('.', ',') }}</div></div>
+</div>
+
+<div class="bloque">
+  <h2>Propuestas</h2>
   {% if promociones %}
-  <table>
-    <tr><th>Red</th><th>Presupuesto</th><th>Por qué</th><th>Estado</th><th></th></tr>
+  <div class="tabla"><table>
+    <thead><tr><th>Red</th><th>Presupuesto</th><th>Por qué</th><th>Estado</th><th><span class="oculto-visual">Acciones</span></th></tr></thead>
+    <tbody>
     {% for p in promociones %}
     <tr>
-      <td>{{ p.plataforma }}</td>
+      <td>{{ p.plataforma|capitalize }}</td>
       <td><strong>{{ p.presupuesto_diario }}</strong>/día × {{ p.dias }} días<div class="chico suave">total {{ '%.2f' % (p.presupuesto_diario * p.dias) }}</div></td>
-      <td class="chico">{{ p.motivo }}</td>
+      <td class="chico" style="max-width:46ch">{{ p.motivo }}</td>
       <td>{% set colores = {'propuesta': 'amarilla', 'activa': 'verde', 'error': 'roja'} %}
         <span class="etiqueta {{ colores.get(p.estado, '') }}">{{ p.estado }}</span>
-        {% if p.estado == 'error' %}<div class="chico">{{ p.detalle }}</div>{% endif %}</td>
-      <td>{% if p.estado == 'propuesta' %}
-        <form method="post" action="/n/{{ slug }}/promociones/{{ p.id }}/aprobar" style="display:inline"
+        {% if p.estado == 'error' %}<div class="chico" style="margin-top:4px">{{ p.detalle }}</div>{% endif %}</td>
+      <td class="acciones-fila">{% if p.estado == 'propuesta' %}
+        <form method="post" action="/n/{{ slug }}/promociones/{{ p.id }}/aprobar"
               onsubmit="return confirm('¿Lanzar esta promoción por {{ '%.2f' % (p.presupuesto_diario * p.dias) }} en total?')">
           <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton chico">Aprobar</button></form>
-        <form method="post" action="/n/{{ slug }}/promociones/{{ p.id }}/rechazar" style="display:inline">
+        <form method="post" action="/n/{{ slug }}/promociones/{{ p.id }}/rechazar">
           <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">Rechazar</button></form>
       {% endif %}</td>
     </tr>
     {% endfor %}
-  </table>
+    </tbody>
+  </table></div>
   {% else %}
-    <div class="vacio"><div class="grande">📣</div>Todavía no hay propuestas. Aparecen cuando una publicación supera claramente a las demás.</div>
+    <div class="vacio">{{ ic('promociones') }}<strong>Sin propuestas</strong>Aparecen cuando una publicación supera claramente a las demás.</div>
   {% endif %}
 </div>
 {% endblock %}

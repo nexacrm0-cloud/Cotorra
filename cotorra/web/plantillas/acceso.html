@@ -7,8 +7,9 @@
                    'invitacion': '/invitacion/' ~ (token or ''), 'olvide': '/olvide', 'restablecer': '/restablecer/' ~ (token or '')} %}
 {% block titulo %}{{ titulos[modo] }}{% endblock %}
 {% block cuerpo %}
-<main class="contenedor" style="max-width:440px; padding-top:60px">
-  <div class="tarjeta">
+<main class="acceso">
+  <div class="caja">
+    <img class="loro" src="/static/icono-1024.png" alt="" width="64" height="64">
     <h1>{{ titulos[modo] }}</h1>
     {% if modo == 'configuracion' %}
       <p class="suave">Es la primera vez que se abre esta instalación. Creá la cuenta del administrador:
@@ -33,9 +34,9 @@
         <input id="clave" type="password" name="clave" required minlength="{{ 8 if nueva else 1 }}"
                autocomplete="{{ 'new-password' if nueva else 'current-password' }}"></div>
       {% endif %}
-      <button class="boton" style="width:100%; justify-content:center">{{ botones[modo] }}</button>
+      <button class="boton grande ancho">{{ botones[modo] }}</button>
     </form>
-    <p class="suave chico" style="margin-top:16px; text-align:center">
+    <p class="pie-caja">
       {% if modo == 'ingresar' %}
         <a href="/olvide">Olvidé mi contraseña</a>
         {% if registro_abierto %} · ¿No tenés cuenta? <a href="/registro">Creala gratis</a>{% endif %}

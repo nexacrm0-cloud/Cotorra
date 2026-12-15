@@ -2,46 +2,50 @@
 {% block titulo %}Equipo{% endblock %}
 {% block cuerpo %}
 <main class="contenedor angosto">
-  <h1>Equipo</h1>
-  {% if aviso %}<div class="aviso {{ aviso.tipo }}">{{ aviso.texto }}</div>{% endif %}
+  <div class="cabecera">
+    <div><h1>Equipo</h1>
+      <p class="suave">Todo el equipo ve y gestiona todos los negocios de esta instalación.</p></div>
+  </div>
+  {% if aviso %}<div class="aviso {{ aviso.tipo }}" role="status">{{ aviso.texto }}</div>{% endif %}
 
   {% if nuevo_enlace %}
-  <div class="tarjeta" style="border-color:var(--verde)">
+  <div class="bloque" style="border-color:var(--loro)">
     <h2>{{ nuevo_enlace.texto }}</h2>
-    {% if nuevo_enlace.enviado %}<p>Le enviamos el enlace por email. También podés copiarlo:</p>
-    {% else %}<p>Esta instalación no tiene email configurado: copiá el enlace y mandáselo vos. Solo se muestra esta vez.</p>{% endif %}
-    <input type="text" readonly value="{{ nuevo_enlace.url }}" onclick="this.select()">
+    {% if nuevo_enlace.enviado %}<p class="suave">Le enviamos el enlace por email. También podés copiarlo:</p>
+    {% else %}<p class="suave">Esta instalación no tiene email configurado: copiá el enlace y mandáselo vos. Solo se muestra esta vez.</p>{% endif %}
+    <input type="text" readonly value="{{ nuevo_enlace.url }}" onclick="this.select()" aria-label="Enlace">
   </div>
   {% endif %}
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Personas con acceso</h2>
-    <p class="suave chico">Todo el equipo ve y gestiona todos los negocios de esta instalación.</p>
-    <table>
-      <tr><th>Nombre</th><th>Email</th><th>Rol</th><th></th></tr>
+    <div class="tabla"><table>
+      <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th><span class="oculto-visual">Acciones</span></th></tr></thead>
+      <tbody>
       {% for p in usuarios %}
       <tr>
-        <td>{{ p.nombre }}{% if p.id == usuario.id %} <span class="etiqueta">vos</span>{% endif %}</td>
-        <td>{{ p.email }}</td>
+        <td><strong>{{ p.nombre }}</strong>{% if p.id == usuario.id %} <span class="etiqueta">vos</span>{% endif %}</td>
+        <td class="suave">{{ p.email }}</td>
         <td><span class="etiqueta {{ 'verde' if p.rol == 'admin' }}">{{ 'Administrador' if p.rol == 'admin' else 'Miembro' }}</span></td>
-        <td style="white-space:nowrap">
+        <td class="acciones-fila">
           {% if p.id != usuario.id %}
-          <form method="post" action="/equipo/{{ p.id }}/restablecer" style="display:inline">
+          <form method="post" action="/equipo/{{ p.id }}/restablecer">
             <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">Restablecer contraseña</button></form>
-          <form method="post" action="/equipo/{{ p.id }}/eliminar" style="display:inline" onsubmit="return confirm('¿Quitarle el acceso a {{ p.email }}?')">
+          <form method="post" action="/equipo/{{ p.id }}/eliminar" onsubmit="return confirm('¿Quitarle el acceso a {{ p.email }}?')">
             <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro chico">Quitar</button></form>
           {% endif %}
         </td>
       </tr>
       {% endfor %}
-    </table>
+      </tbody>
+    </table></div>
     {% if invitaciones %}
-      <h3 style="margin-top:18px">Invitaciones pendientes</h3>
-      {% for i in invitaciones %}<div class="chico">{{ i.email }} · {{ i.rol }} · vence {{ i.vence_en[:10] }}</div>{% endfor %}
+      <h3 style="margin-top:24px">Invitaciones pendientes</h3>
+      <ul class="lista">{% for i in invitaciones %}<li class="chico">{{ i.email }} · {{ i.rol }} · <span class="suave">vence {{ i.vence_en[:10] }}</span></li>{% endfor %}</ul>
     {% endif %}
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Invitar a alguien</h2>
     <form method="post" action="/equipo/invitar">
       <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -51,7 +55,7 @@
           <select id="rol" name="rol"><option value="miembro">Miembro</option><option value="admin">Administrador</option></select></div>
       </div>
       <button class="boton">Crear invitación</button>
-      {% if not smtp %}<p class="suave chico" style="margin-top:10px">Sin email configurado vas a ver el enlace acá para copiarlo.</p>{% endif %}
+      {% if not smtp %}<p class="suave chico" style="margin-top:12px">Sin email configurado vas a ver el enlace acá para copiarlo.</p>{% endif %}
     </form>
   </div>
 </main>

@@ -1,47 +1,102 @@
 {% extends "base.html" %}
+{% from "macros.html" import ic %}
 {% block titulo %}Tu community manager con IA{% endblock %}
 {% block cuerpo %}
-<main class="contenedor">
-  <section class="hero">
-    <div>
-      <span class="etiqueta verde">Instagram + TikTok, en piloto automático</span>
-      <h1 style="margin-top:14px">Tu negocio crece en redes <span>mientras vos atendés tu negocio.</span></h1>
-      <p class="bajada">Contale a Cotorra qué hacés y qué te está costando: ser viral, vender o las dos cosas.
-        Arma la estrategia, crea los videos, los publica, mide qué funciona y la ajusta cada semana.</p>
-      <a class="boton grande" href="/registro">Empezar gratis</a>
-      <p class="suave chico" style="margin-top:12px">Sin tarjeta. Nada se publica sin tu aprobación.</p>
-    </div>
-    <div class="telefono" aria-hidden="true">
-      <div class="pantalla">
-        <div class="barrita"></div>
-        <div>3 errores que <span class="acento">arruinan</span> tu café en casa</div>
-        <div class="usuario">@tu.negocio</div>
+<main>
+  <section class="portada-landing">
+    <div class="hero">
+      <div>
+        <h1>Tu negocio crece en redes <span>mientras vos atendés tu negocio.</span></h1>
+        <p class="bajada">Contale a Cotorra qué hacés y qué te está costando: ser viral, vender o las dos cosas.
+          Arma la estrategia, crea los videos, los publica, mide qué funciona y la ajusta cada semana.</p>
+        <div class="cta">
+          <a class="boton grande" href="/registro">Empezar gratis</a>
+          <a class="boton grande secundario" href="/ingresar">Ya tengo cuenta</a>
+        </div>
+        <p class="nota">{{ ic('candado', 'chico') }} Sin tarjeta. Nada se publica sin tu aprobación.</p>
+      </div>
+      <div class="telefono">
+        <div class="pantalla">
+          <video autoplay muted loop playsinline poster="/static/muestras/reel-3-errores-laura.jpg"
+                 src="/static/muestras/reel-3-errores-laura.mp4" aria-label="Video de muestra hecho por Cotorra para una cafetería"></video>
+          <div class="estado-pieza" aria-hidden="true"><span class="etiqueta amarilla">Para aprobar</span><span class="etiqueta">Mar 19:00</span></div>
+          <div class="riel" aria-hidden="true">
+            <span class="accion aprobar"><span class="circulo">{{ ic('check') }}</span>Aprobar</span>
+            <span class="accion"><span class="circulo">{{ ic('editar') }}</span>Editar</span>
+            <span class="accion"><span class="circulo">{{ ic('descartar') }}</span>Descartar</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <h2>Cómo funciona</h2>
-  <div class="pasos">
-    <div class="paso tarjeta"><div class="numero">1</div><h3>Contás tu negocio</h3>
-      <p class="suave">Rubro, qué vendés, a quién y cuál es tu problema hoy en redes.</p></div>
-    <div class="paso tarjeta"><div class="numero">2</div><h3>Diagnóstico y estrategia</h3>
-      <p class="suave">Cotorra detecta el cuello de botella real y arma un plan de 4 semanas.</p></div>
-    <div class="paso tarjeta"><div class="numero">3</div><h3>Videos listos</h3>
-      <p class="suave">Guion, animación, voz en off y música con los colores de tu marca. Vos aprobás.</p></div>
-    <div class="paso tarjeta"><div class="numero">4</div><h3>Mide y mejora</h3>
-      <p class="suave">Publica en el mejor horario, mide y ajusta la estrategia cada semana.</p></div>
-  </div>
+  <section class="landing-seccion">
+    <h2>Videos hechos por Cotorra</h2>
+    <p class="bajada">Guion, animación, voz en off y música con los colores de cada marca. Llegan a tu panel listos para aprobar.</p>
+    <div class="tira">
+      <figure>
+        <div class="medio"><video muted loop playsinline preload="none" poster="/static/muestras/reel-3-errores-laura.jpg" src="/static/muestras/reel-3-errores-laura.mp4" data-muestra></video></div>
+        <figcaption><strong>Cafetería</strong>Descubrimiento: un consejo que se comparte.</figcaption>
+      </figure>
+      <figure>
+        <div class="medio"><video muted loop playsinline preload="none" poster="/static/muestras/reel-cuero-liam.jpg" src="/static/muestras/reel-cuero-liam.mp4" data-muestra></video></div>
+        <figcaption><strong>Zapatería</strong>Confianza: derribar una creencia.</figcaption>
+      </figure>
+      <figure>
+        <div class="medio"><video muted loop playsinline preload="none" poster="/static/muestras/reel-zapateria-productos.jpg" src="/static/muestras/reel-zapateria-productos.mp4" data-muestra></video></div>
+        <figcaption><strong>Zapatería</strong>Conversión: los productos, con su precio.</figcaption>
+      </figure>
+    </div>
+    <p class="tira-nota">Muestras de demostración con negocios de ejemplo.</p>
+  </section>
 
-  <h2>Una estrategia para cada problema</h2>
-  <div class="problemas">
-    <div class="tarjeta"><h3>🚀 "No soy viral"</h3>
-      <p class="suave">Contenido pensado para llegar a gente nueva, fácil de compartir y con ganchos fuertes.
-        Se mide en vistas, compartidos y seguidores nuevos.</p></div>
-    <div class="tarjeta"><h3>💰 "Me ven pero no me compran"</h3>
-      <p class="suave">Contenido que genera confianza y derriba objeciones, con ofertas claras.
-        Se mide en guardados, visitas al perfil, consultas y ventas.</p></div>
-    <div class="tarjeta"><h3>🎯 "Las dos cosas"</h3>
-      <p class="suave">Un embudo completo: atraer, generar confianza y convertir, empezando por lo que más te frena.</p></div>
-  </div>
+  <section class="landing-seccion">
+    <h2>Cómo funciona</h2>
+    <p class="bajada">Vos contás tu negocio una vez. Cotorra hace el resto y te pide el visto bueno antes de publicar.</p>
+    <ol class="pasos">
+      <li class="paso"><div class="numero">1</div><h3>Contás tu negocio</h3>
+        <p>Rubro, qué vendés, a quién y cuál es tu problema hoy en redes.</p></li>
+      <li class="paso"><div class="numero">2</div><h3>Diagnóstico y estrategia</h3>
+        <p>Cotorra detecta el cuello de botella real y arma un plan de 4 semanas.</p></li>
+      <li class="paso"><div class="numero">3</div><h3>Videos listos</h3>
+        <p>Guion, animación, voz en off y música con los colores de tu marca. Vos aprobás.</p></li>
+      <li class="paso"><div class="numero">4</div><h3>Mide y mejora</h3>
+        <p>Publica en el mejor horario, mide y ajusta la estrategia cada semana.</p></li>
+    </ol>
+  </section>
+
+  <section class="landing-seccion">
+    <h2>Una estrategia para cada problema</h2>
+    <div class="problemas">
+      <div class="problema"><h3>“No soy viral”</h3>
+        <div><p>Contenido pensado para llegar a gente nueva, fácil de compartir y con ganchos fuertes.</p>
+          <p class="mide">Se mide en <span class="etiqueta descubrimiento">vistas</span><span class="etiqueta descubrimiento">compartidos</span><span class="etiqueta descubrimiento">seguidores nuevos</span></p></div></div>
+      <div class="problema"><h3>“Me ven pero no me compran”</h3>
+        <div><p>Contenido que genera confianza y derriba objeciones, con ofertas claras.</p>
+          <p class="mide">Se mide en <span class="etiqueta conversion">guardados</span><span class="etiqueta conversion">visitas al perfil</span><span class="etiqueta conversion">consultas</span><span class="etiqueta conversion">ventas</span></p></div></div>
+      <div class="problema"><h3>“Las dos cosas”</h3>
+        <div><p>Un embudo completo: atraer, generar confianza y convertir, empezando por lo que más te frena.</p>
+          <p class="mide"><span class="etiqueta descubrimiento">descubrimiento</span><span class="etiqueta confianza">confianza</span><span class="etiqueta conversion">conversión</span></p></div></div>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <img src="/static/icono-1024.png" alt="" width="72" height="72">
+    <h2>Que tu negocio hable solo</h2>
+    <a class="boton grande" href="/registro">Empezar gratis</a>
+  </section>
 </main>
+<script>
+  // Las muestras se reproducen solo mientras están a la vista.
+  (function () {
+    const videos = document.querySelectorAll('video[data-muestra]');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !quieto) e.target.play().catch(() => {}); else e.target.pause();
+    }), {threshold: .5});
+    videos.forEach(v => obs.observe(v));
+    if (quieto) document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  })();
+</script>
 {% endblock %}

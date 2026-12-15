@@ -1,9 +1,24 @@
 {% extends "negocio/base_negocio.html" %}
 {% from "macros.html" import kpi %}
 {% block seccion %}
-<h1>Resultados</h1>
-<div class="grilla-2">
-  <div class="tarjeta">
+<div class="cabecera"><h1>Resultados</h1></div>
+
+<h2>Métricas de la semana</h2>
+{% for plataforma, d in diagnostico.plataformas.items() %}
+  {% set a = d.ultimos_7_dias %}{% set b = d['7_dias_anteriores'] %}
+  <div class="red"><h3>{{ plataforma|capitalize }} · {{ a.posts }} publicaciones esta semana</h3></div>
+  <div class="numeros seis">
+    {{ kpi('Vistas promedio', a.vistas_promedio, b.vistas_promedio) }}
+    {{ kpi('Compartidos por vista', a.tasa_compartidos, b.tasa_compartidos, true) }}
+    {{ kpi('Seguidores nuevos', a.seguidores_nuevos, b.seguidores_nuevos) }}
+    {{ kpi('Guardados por vista', a.tasa_guardados, b.tasa_guardados, true) }}
+    {{ kpi('Comentarios por vista', a.tasa_comentarios, b.tasa_comentarios, true) }}
+    {{ kpi('Visitas al perfil', a.visitas_perfil, b.visitas_perfil) }}
+  </div>
+{% else %}<p class="suave">Sin métricas todavía.</p>{% endfor %}
+
+<div class="grilla-2" style="margin-top:36px">
+  <div class="bloque">
     <h2>¿Cómo te fue con las ventas?</h2>
     <p class="suave chico">Instagram y TikTok no saben cuánto vendés. Contale a Cotorra y lo va a usar para ajustar la estrategia.</p>
     <form method="post" action="/n/{{ slug }}/resultados">
@@ -17,46 +32,32 @@
       <button class="boton">Guardar</button>
     </form>
   </div>
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Lo que reportaste</h2>
+    <ul class="lista">
     {% for b in bitacora %}
-      <div style="padding:8px 0; border-bottom:1px solid #f0efe8">
-        <div class="chico suave">{{ b.creado_en[:10] }}
-          {% if b.ventas is not none %}· <strong>{{ b.ventas }} ventas</strong>{% endif %}
+      <li><div class="chico suave">{{ b.creado_en[8:10] }}/{{ b.creado_en[5:7] }}/{{ b.creado_en[:4] }}
+          {% if b.ventas is not none %}· <strong style="color:var(--texto)">{{ b.ventas }} ventas</strong>{% endif %}
           {% if b.consultas is not none %}· {{ b.consultas }} consultas{% endif %}</div>
-        <div>{{ b.texto }}</div>
-      </div>
-    {% else %}<p class="suave">Todavía no cargaste resultados.</p>{% endfor %}
+        <div style="margin-top:4px">{{ b.texto }}</div></li>
+    {% else %}<li class="suave">Todavía no cargaste resultados.</li>{% endfor %}
+    </ul>
   </div>
 </div>
 
-<div class="tarjeta">
-  <h2>Métricas de la semana</h2>
-  {% for plataforma, d in diagnostico.plataformas.items() %}
-    {% set a = d.ultimos_7_dias %}{% set b = d['7_dias_anteriores'] %}
-    <h3>{{ plataforma|capitalize }} <span class="suave chico">· {{ a.posts }} publicaciones esta semana</span></h3>
-    <div class="grilla-3" style="margin-bottom:16px">
-      {{ kpi('Vistas promedio', a.vistas_promedio, b.vistas_promedio) }}
-      {{ kpi('Compartidos por vista', a.tasa_compartidos, b.tasa_compartidos, true) }}
-      {{ kpi('Seguidores nuevos', a.seguidores_nuevos, b.seguidores_nuevos) }}
-      {{ kpi('Guardados por vista', a.tasa_guardados, b.tasa_guardados, true) }}
-      {{ kpi('Comentarios por vista', a.tasa_comentarios, b.tasa_comentarios, true) }}
-      {{ kpi('Visitas al perfil', a.visitas_perfil, b.visitas_perfil) }}
-    </div>
-  {% else %}<p class="suave">Sin métricas todavía.</p>{% endfor %}
-</div>
-
-<div class="tarjeta">
-  <h2>Mejores publicaciones <span class="chico suave">puntaje según tu objetivo · 1.0 = publicación típica</span></h2>
+<div class="bloque">
+  <div class="titulo-bloque"><h2>Mejores publicaciones</h2><span class="chico suave">Puntaje según tu objetivo · 1,0 = publicación típica</span></div>
   {% if ranking %}
-  <table>
-    <tr><th>Puntaje</th><th>Red</th><th>Tipo</th><th>Vistas</th><th>Compartidos</th><th>Guardados</th><th>Publicación</th></tr>
+  <div class="tabla" style="margin-top:10px"><table>
+    <thead><tr><th>Puntaje</th><th>Red</th><th>Tipo</th><th>Vistas</th><th>Compartidos</th><th>Guardados</th><th>Publicación</th></tr></thead>
+    <tbody>
     {% for p in ranking %}
-    <tr><td><strong>{{ p.puntaje }}</strong></td><td>{{ p.plataforma }}</td><td>{{ p.tipo }}</td><td>{{ p.base }}</td>
+    <tr><td><span class="puntaje">{{ p.puntaje }}</span></td><td>{{ p.plataforma|capitalize }}</td><td>{{ p.tipo }}</td><td>{{ p.base }}</td>
       <td>{{ p.compartidos if p.compartidos is not none else '–' }}</td><td>{{ p.guardados if p.guardados is not none else '–' }}</td>
       <td class="chico">{% if p.enlace %}<a href="{{ p.enlace }}" target="_blank" rel="noopener">{{ (p.texto or 'Ver')[:60] }}</a>{% else %}{{ (p.texto or '')[:60] }}{% endif %}</td></tr>
     {% endfor %}
-  </table>
-  {% else %}<p class="suave">Todavía no hay publicaciones medidas.</p>{% endif %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="suave" style="margin-top:10px">Todavía no hay publicaciones medidas.</p>{% endif %}
 </div>
 {% endblock %}

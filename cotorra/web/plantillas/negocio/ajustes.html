@@ -1,4 +1,5 @@
 {% extends "negocio/base_negocio.html" %}
+{% from "macros.html" import ic %}
 {% macro campo(clave, etiqueta, ayuda='', tipo='text') -%}
 <div class="campo"><label for="{{ clave }}">{{ etiqueta }} {% if ayuda %}<span class="ayuda">{{ ayuda }}</span>{% endif %}</label>
   {% if clave in enmascarados %}
@@ -11,13 +12,13 @@
 {%- endmacro %}
 {% macro conexion(red, nombre, ayuda) -%}
 {% set c = conexiones[red] %}
-<div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px; border:1px solid var(--borde); border-radius:12px">
+<div class="conexion">
   <div>
-    {% if c.conectado %}<strong>✅ Conectado{% if c.usuario %} como {{ c.usuario }}{% endif %}</strong>
+    {% if c.conectado %}<strong><i class="punto verde"></i>Conectado{% if c.usuario %} como {{ c.usuario }}{% endif %}</strong>
       <div class="suave chico">{{ 'El acceso se renueva solo.' if c.por_oauth else 'Conectado con un token cargado a mano.' }}</div>
-    {% else %}<strong>Sin conectar</strong><div class="suave chico">{{ ayuda }}</div>{% endif %}
+    {% else %}<strong><i class="punto"></i>Sin conectar</strong><div class="suave chico">{{ ayuda }}</div>{% endif %}
   </div>
-  <div>
+  <div class="botones">
     {% if c.disponible %}
       <a class="boton {{ 'secundario' if c.conectado }}" href="/n/{{ slug }}/conectar/{{ red }}">{{ 'Reconectar' if c.conectado else 'Conectar con ' ~ nombre }}</a>
     {% elif not c.conectado %}<span class="suave chico">Botón no disponible: falta configurar la app de {{ nombre }} en la instalación.</span>{% endif %}
@@ -28,7 +29,7 @@
 </div>
 {%- endmacro %}
 {% block seccion %}
-<h1>Ajustes</h1>
+<div class="cabecera"><h1>Ajustes</h1></div>
 <form id="desconectar-instagram" method="post" action="/n/{{ slug }}/desconectar/instagram"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 <form id="desconectar-tiktok" method="post" action="/n/{{ slug }}/desconectar/tiktok"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 <form id="desconectar-youtube" method="post" action="/n/{{ slug }}/desconectar/youtube"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
@@ -37,7 +38,7 @@
 <form method="post" action="/n/{{ slug }}/ajustes">
   <input type="hidden" name="csrf" value="{{ csrf }}">
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Funcionamiento</h2>
     <label class="interruptor"><input type="checkbox" name="COTORRA_AUTOPILOTO" {{ 'checked' if cfg.autopiloto }}>
       <span><strong>Piloto automático</strong><span class="suave chico">Cotorra mide, crea, publica y propone promociones sola, cada cierta cantidad de minutos.</span></span></label>
@@ -86,22 +87,22 @@
     </div>
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Instagram</h2>
     {{ conexion('instagram', 'Instagram', 'Cuenta profesional (Empresa o Creador) vinculada a la página de Facebook del negocio: se conecta entrando con Facebook.' if instagram_por_facebook else 'Cuenta profesional (Empresa o Creador).') }}
     <details {% if not conexiones.instagram.disponible and not conexiones.instagram.conectado %}open{% endif %}>
-      <summary class="suave chico" style="cursor:pointer; margin:10px 0">Conectar a mano con un token</summary>
+      <summary class="chico" style="margin:14px 0">Conectar a mano con un token</summary>
       <div class="fila">{{ campo('IG_USER_ID', 'ID de usuario de Instagram') }}{{ campo('IG_ACCESS_TOKEN', 'Token de acceso') }}</div>
       {{ campo('COTORRA_URL_BASE_PUBLICA', 'URL pública de tus archivos', '(solo si la instalación no tiene URL pública)') }}
     </details>
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>TikTok</h2>
     {{ conexion('tiktok', 'TikTok', 'Cuenta de TikTok donde se publican los videos.') }}
     <div class="fila">
       <details style="grid-column: 1 / -1" {% if not conexiones.tiktok.disponible and not conexiones.tiktok.conectado %}open{% endif %}>
-        <summary class="suave chico" style="cursor:pointer; margin:10px 0">Conectar a mano con un token</summary>
+        <summary class="chico" style="margin:14px 0">Conectar a mano con un token</summary>
         {{ campo('TIKTOK_ACCESS_TOKEN', 'Token de acceso') }}
       </details>
       <div class="campo"><label for="TIKTOK_PRIVACIDAD">Privacidad de los posts</label>
@@ -112,10 +113,10 @@
         </select></div></div>
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>YouTube Shorts</h2>
     {{ conexion('youtube', 'YouTube', 'Canal de YouTube donde se suben los reels como Shorts.') }}
-    <div class="campo" style="margin-top:10px"><label for="YOUTUBE_PRIVACIDAD">Visibilidad de los Shorts
+    <div class="campo" style="margin-top:16px"><label for="YOUTUBE_PRIVACIDAD">Visibilidad de los Shorts
       <span class="ayuda">hasta que Google apruebe la app, YouTube los deja privados aunque elijas público</span></label>
       <select id="YOUTUBE_PRIVACIDAD" name="YOUTUBE_PRIVACIDAD">
         {% for v, t in [('public', 'Público'), ('unlisted', 'Oculto (solo con el enlace)'), ('private', 'Privado')] %}
@@ -124,11 +125,11 @@
       </select></div>
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Facebook</h2>
     {{ conexion('facebook', 'Facebook', 'Página de Facebook del negocio (Reels, fotos y posteos con varias fotos).') }}
     {% if paginas_facebook|length > 1 %}
-      <div class="campo" style="margin-top:10px"><label for="pagina">Página donde publicar</label>
+      <div class="campo" style="margin-top:16px"><label for="pagina">Página donde publicar</label>
         <div style="display:flex; gap:8px">
           <select id="pagina" name="pagina" form="pagina-facebook">
             {% for p in paginas_facebook %}<option value="{{ p.id }}" {{ 'selected' if p.id == cfg.fb_page_id }}>{{ p.nombre }}</option>{% endfor %}
@@ -138,7 +139,7 @@
     {% endif %}
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Promociones y límites de gasto</h2>
     <div class="campo"><label for="PROMO_MODO">Modo</label>
       <select id="PROMO_MODO" name="PROMO_MODO">
@@ -150,41 +151,41 @@
       {{ campo('PROMO_DIAS_MAX', 'Máximo de días', '', 'number') }}
       {{ campo('PROMO_GASTO_MENSUAL_MAX', 'Máximo por mes', '', 'number') }}
     </div>
-    <details><summary style="cursor:pointer; font-weight:600; margin-bottom:12px">Cuentas publicitarias</summary>
-      <h3>Meta Ads (Instagram)</h3>
+    <details><summary style="margin-bottom:14px">Cuentas publicitarias</summary>
+      <h3 style="margin-top:8px">Meta Ads (Instagram)</h3>
       <div class="fila">{{ campo('META_AD_ACCOUNT_ID', 'ID de cuenta publicitaria', '(sin act_)') }}{{ campo('META_PAGE_ID', 'ID de página de Facebook') }}</div>
       <div class="fila">{{ campo('META_ADS_TOKEN', 'Token de Meta Ads') }}{{ campo('META_PAIS_OBJETIVO', 'País objetivo', '(código, ej. AR)') }}</div>
-      <h3>TikTok Ads <span class="etiqueta amarilla">experimental</span></h3>
+      <h3 style="margin-top:8px">TikTok Ads <span class="etiqueta amarilla">experimental</span></h3>
       <div class="fila">{{ campo('TIKTOK_ADS_TOKEN', 'Token de TikTok Ads') }}{{ campo('TIKTOK_ADVERTISER_ID', 'ID de anunciante') }}</div>
       <div class="fila">{{ campo('TIKTOK_IDENTITY_ID', 'ID de identidad') }}{{ campo('TIKTOK_LOCATION_IDS', 'IDs de ubicación', '(separados por coma)') }}</div>
     </details>
   </div>
 
-  <div class="tarjeta">
+  <div class="bloque">
     <h2>Inteligencia artificial y consumo</h2>
     <p class="chico suave">Proveedor de esta instalación:
       <strong>{{ {'ollama': 'Ollama Cloud', 'groq': 'Groq'}.get(ia_info.proveedor, 'Claude (Anthropic)') }}</strong>
       · textos y estrategia: <code>{{ ia_info.texto }}</code> · agente: <code>{{ ia_info.agente }}</code>
       · fotos: <code>{{ ia_info.vision }}</code>. Se cambia en el archivo .env de la instalación.</p>
     {% set u = ia_info.uso %}
-    <div class="grilla-3" style="margin-bottom:12px">
+    <div class="numeros" style="margin-bottom:16px">
       <div class="kpi"><div class="nombre">Costo estimado de {{ u.mes }}</div><div class="valor">US$ {{ '%.2f' % u.costo_usd }}</div></div>
       <div class="kpi"><div class="nombre">Llamadas al modelo</div><div class="valor">{{ u.llamadas }}</div></div>
       <div class="kpi"><div class="nombre">Tokens (entrada / salida)</div>
-        <div class="valor" style="font-size:20px">{{ '{:,}'.format(u.tokens_entrada).replace(',', '.') }} / {{ '{:,}'.format(u.tokens_salida).replace(',', '.') }}</div></div>
+        <div class="valor" style="font-size:30px">{{ '{:,}'.format(u.tokens_entrada).replace(',', '.') }} / {{ '{:,}'.format(u.tokens_salida).replace(',', '.') }}</div></div>
     </div>
     {% if u.detalle %}
-    <table>
-      <tr><th>Modelo</th><th>Tarea</th><th>Llamadas</th><th>Tokens entrada</th><th>Tokens salida</th><th>Costo</th></tr>
+    <div class="tabla"><table>
+      <thead><tr><th>Modelo</th><th>Tarea</th><th>Llamadas</th><th>Tokens entrada</th><th>Tokens salida</th><th>Costo</th></tr></thead>
       {% for f in u.detalle %}
       <tr><td><code>{{ f.modelo }}</code></td><td>{{ f.tarea }}</td><td>{{ f.llamadas }}</td><td>{{ f.entrada }}</td><td>{{ f.salida }}</td>
         <td>US$ {{ '%.4f' % (f.costo or 0) }}</td></tr>
       {% endfor %}
-    </table>
+    </table></div>
     {% endif %}
     <p class="chico suave" style="margin-top:8px">Estimado con los precios públicos de cada modelo; el cobro real lo hace el proveedor.</p>
   </div>
 
-  <button class="boton grande">Guardar ajustes</button>
+  <div class="guardar-fijo"><button class="boton grande">{{ ic('check') }} Guardar ajustes</button></div>
 </form>
 {% endblock %}
