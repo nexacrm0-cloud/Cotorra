@@ -35,15 +35,28 @@ Abrí `https://cotorra.cliente.com`: la primera vez pide **crear el administrado
 Podés usar **una sola app de Meta y una de TikTok a tu nombre para todos tus clientes**: agregás las URLs de
 retorno de cada instalación nueva.
 
-### Instagram (Meta)
-1. [developers.facebook.com](https://developers.facebook.com) → Crear app → tipo *Empresa* → producto
-   **Instagram** → *API setup with Instagram login*.
-2. Permisos: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`.
-3. URL de redirección OAuth válida: `https://cotorra.cliente.com/oauth/instagram/vuelta`.
-4. Copiá el *Instagram App ID* y *App Secret* a `OAUTH_INSTAGRAM_APP_ID` / `OAUTH_INSTAGRAM_APP_SECRET`.
-5. Mientras la app esté en modo desarrollo, agregá la cuenta de Instagram del cliente como **tester**
-   (Roles → Instagram testers) y que la acepte desde Instagram. Para no depender de eso, pedí la
-   **revisión de la app** (App Review) con acceso avanzado a esos permisos: tarda días o semanas.
+### Instagram y Facebook (Meta)
+Meta ya no habilita *API setup with Instagram login* en apps nuevas: Instagram se conecta **a través de
+Facebook** (el negocio entra con Facebook y Cotorra toma la cuenta profesional de Instagram vinculada a su página).
+Una sola app de Meta sirve para las dos redes.
+
+1. [developers.facebook.com](https://developers.facebook.com) → Crear app → casos de uso **Manage messaging &
+   content on Instagram** y **Manage everything on your Page**, conectada a tu portafolio comercial.
+2. En cada caso de uso, agregá los permisos: `instagram_basic`, `instagram_content_publish`,
+   `instagram_manage_insights`, `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `read_insights`
+   y `business_management`.
+3. *App settings → Basic*: dominio, URLs de privacidad (`/privacidad`), términos (`/terminos`) y eliminación de
+   datos (`/eliminar-datos`) de la instalación.
+4. *Facebook Login for Business → Settings*, URIs de redirección válidas:
+   `https://cotorra.cliente.com/oauth/facebook/vuelta` y `https://cotorra.cliente.com/oauth/instagram/vuelta`.
+5. *Facebook Login for Business → Configurations* → crear una con **User access token** y los 8 permisos de arriba.
+6. Al `.env`: `OAUTH_FACEBOOK_APP_ID` / `OAUTH_FACEBOOK_APP_SECRET` (App ID y App secret de *Basic*) y el ID de la
+   configuración en `OAUTH_FACEBOOK_CONFIG_ID` y `OAUTH_INSTAGRAM_CONFIG_ID`. Dejá vacíos `OAUTH_INSTAGRAM_APP_*`.
+7. La cuenta de Instagram del cliente tiene que ser **profesional** (Empresa o Creador) y estar **vinculada a la
+   página de Facebook** del negocio (Meta Business Suite → Configuración → Cuentas).
+8. Mientras la app no pase la **revisión de Meta** (App Review, con el portafolio verificado), solo pueden conectar
+   las personas con rol en la app (App roles → Roles). Pedí la revisión con acceso avanzado a esos permisos:
+   tarda días o semanas.
 
 ### TikTok
 1. [developers.tiktok.com](https://developers.tiktok.com) → Manage apps → crear app.

@@ -88,7 +88,7 @@
 
   <div class="tarjeta">
     <h2>Instagram</h2>
-    {{ conexion('instagram', 'Instagram', 'Cuenta profesional (Empresa o Creador).') }}
+    {{ conexion('instagram', 'Instagram', 'Cuenta profesional (Empresa o Creador) vinculada a la página de Facebook del negocio: se conecta entrando con Facebook.' if instagram_por_facebook else 'Cuenta profesional (Empresa o Creador).') }}
     <details {% if not conexiones.instagram.disponible and not conexiones.instagram.conectado %}open{% endif %}>
       <summary class="suave chico" style="cursor:pointer; margin:10px 0">Conectar a mano con un token</summary>
       <div class="fila">{{ campo('IG_USER_ID', 'ID de usuario de Instagram') }}{{ campo('IG_ACCESS_TOKEN', 'Token de acceso') }}</div>

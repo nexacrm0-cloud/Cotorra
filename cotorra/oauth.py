@@ -8,6 +8,13 @@ Credenciales de las apps (en el .env global; una app de cada red puede servir a 
     OAUTH_GOOGLE_CLIENT_ID / OAUTH_GOOGLE_CLIENT_SECRET     proyecto de Google Cloud con YouTube Data API v3
     OAUTH_FACEBOOK_APP_ID / OAUTH_FACEBOOK_APP_SECRET       app de Meta con Facebook Login (puede ser la misma app
                                                             de Instagram: el ID de la app, no el de Instagram)
+    OAUTH_FACEBOOK_CONFIG_ID / OAUTH_INSTAGRAM_CONFIG_ID    (opcionales) configuraciones de "Facebook Login for
+                                                            Business": si están, se piden en lugar de los scopes
+
+Instagram se conecta de dos formas:
+    - con "Instagram Login" (OAUTH_INSTAGRAM_APP_ID): solo apps de Meta viejas, Meta ya no lo habilita en apps nuevas;
+    - a través de Facebook (si no hay app de Instagram Login pero sí de Facebook): el negocio entra con Facebook y
+      Cotorra toma la cuenta profesional de Instagram vinculada a su página (publica por graph.facebook.com).
 
 URLs de retorno a registrar en cada app:
     {COTORRA_URL_PUBLICA}/oauth/instagram/vuelta
@@ -33,6 +40,9 @@ SCOPES_TIKTOK = "user.info.basic,user.info.stats,video.publish,video.upload,vide
 SCOPES_YOUTUBE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
 # listar las páginas, publicar en ellas y leer sus métricas
 SCOPES_FACEBOOK = "pages_show_list,pages_manage_posts,pages_read_engagement,read_insights"
+# Instagram a través de Facebook: la cuenta profesional de Instagram vinculada a una página
+SCOPES_INSTAGRAM_FB = ("instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,"
+                       "pages_read_engagement,business_management")
 
 
 class ErrorOAuth(RuntimeError):
@@ -55,11 +65,20 @@ CREDENCIALES = {
 }
 
 
+def _tiene(red: str) -> bool:
+    return all(ajuste(clave) for clave in CREDENCIALES[red])
+
+
+def instagram_por_facebook() -> bool:
+    """Sin app de "Instagram Login" pero con app de Facebook: Instagram se conecta a través de Facebook."""
+    return not _tiene("instagram") and _tiene("facebook")
+
+
 def disponible(red: str) -> bool:
     """El botón "Conectar con…" funciona si la instalación tiene URL pública y la app de esa red."""
     if not url_publica() or red not in CREDENCIALES:
         return False
-    return all(ajuste(clave) for clave in CREDENCIALES[red])
+    return _tiene(red) or (red == "instagram" and instagram_por_facebook())
 
 
 def _vuelta(red: str) -> str:
@@ -98,6 +117,8 @@ def _json(resp: requests.Response, servicio: str) -> dict:
 # ------------------------------------------------------------------ Instagram (Instagram Login)
 
 def url_instagram(estado: str) -> str:
+    if instagram_por_facebook():
+        return _dialogo_facebook("instagram", SCOPES_INSTAGRAM_FB, "OAUTH_INSTAGRAM_CONFIG_ID", estado)
     return "https://www.instagram.com/oauth/authorize?" + urlencode({
         "client_id": ajuste("OAUTH_INSTAGRAM_APP_ID"), "redirect_uri": _vuelta("instagram"),
         "response_type": "code", "scope": SCOPES_INSTAGRAM, "state": estado,
@@ -106,6 +127,8 @@ def url_instagram(estado: str) -> str:
 
 def conectar_instagram(codigo: str) -> str:
     """Canjea el código por un token de larga duración (60 días) y lo guarda. Devuelve el @usuario."""
+    if instagram_por_facebook():
+        return conectar_instagram_por_facebook(codigo)
     corto = _json(requests.post("https://api.instagram.com/oauth/access_token", data={
         "client_id": ajuste("OAUTH_INSTAGRAM_APP_ID"), "client_secret": ajuste("OAUTH_INSTAGRAM_APP_SECRET"),
         "grant_type": "authorization_code", "redirect_uri": _vuelta("instagram"), "code": codigo,
@@ -243,11 +266,18 @@ def token_youtube() -> str:
 
 # ------------------------------------------------------------------ Facebook (Facebook Login → página)
 
+def _dialogo_facebook(red: str, scopes: str, clave_config: str, estado: str) -> str:
+    """Diálogo de Facebook Login. Con una configuración de "Facebook Login for Business" (config_id) los permisos
+    salen de esa configuración; si no, se piden con scope."""
+    params = {"client_id": ajuste("OAUTH_FACEBOOK_APP_ID"), "redirect_uri": _vuelta(red),
+              "response_type": "code", "state": estado}
+    config_id = ajuste(clave_config)
+    params.update({"config_id": config_id} if config_id else {"scope": scopes})
+    return f"https://www.facebook.com/{CONFIG.graph_version}/dialog/oauth?" + urlencode(params)
+
+
 def url_facebook(estado: str) -> str:
-    return f"https://www.facebook.com/{CONFIG.graph_version}/dialog/oauth?" + urlencode({
-        "client_id": ajuste("OAUTH_FACEBOOK_APP_ID"), "redirect_uri": _vuelta("facebook"),
-        "response_type": "code", "scope": SCOPES_FACEBOOK, "state": estado,
-    })
+    return _dialogo_facebook("facebook", SCOPES_FACEBOOK, "OAUTH_FACEBOOK_CONFIG_ID", estado)
 
 
 def _graph(ruta: str, **params) -> dict:
@@ -271,13 +301,48 @@ def elegir_pagina_facebook(pagina_id: str) -> str:
     return pagina["nombre"]
 
 
+def _token_largo_facebook(codigo: str, red: str) -> str:
+    """Canjea el código del diálogo de Facebook por un token de usuario de larga duración (~60 días)."""
+    corto = _graph("oauth/access_token", client_id=ajuste("OAUTH_FACEBOOK_APP_ID"),
+                   client_secret=ajuste("OAUTH_FACEBOOK_APP_SECRET"), redirect_uri=_vuelta(red), code=codigo)
+    largo = _graph("oauth/access_token", grant_type="fb_exchange_token", client_id=ajuste("OAUTH_FACEBOOK_APP_ID"),
+                   client_secret=ajuste("OAUTH_FACEBOOK_APP_SECRET"), fb_exchange_token=corto["access_token"])
+    return largo["access_token"]
+
+
+def cuentas_instagram_por_facebook(token_usuario: str) -> list[dict]:
+    """Cuentas profesionales de Instagram vinculadas a las páginas que administra el usuario:
+    [{id, usuario, pagina_id, pagina, token}] (el token es el de la página, que no vence)."""
+    datos = _graph("me/accounts", fields="id,name,access_token,instagram_business_account{id,username}",
+                   limit=100, access_token=token_usuario)
+    cuentas = []
+    for p in datos.get("data", []):
+        ig = p.get("instagram_business_account")
+        if ig and p.get("access_token"):
+            cuentas.append({"id": ig["id"], "usuario": ig.get("username", ""), "pagina_id": p["id"],
+                            "pagina": p.get("name", p["id"]), "token": p["access_token"]})
+    return cuentas
+
+
+def conectar_instagram_por_facebook(codigo: str) -> str:
+    """Instagram a través de Facebook: toma la cuenta de Instagram vinculada a la página del negocio (la misma
+    página de Facebook si ya está conectada). Devuelve el @usuario."""
+    cuentas = cuentas_instagram_por_facebook(_token_largo_facebook(codigo, "instagram"))
+    if not cuentas:
+        raise ErrorOAuth("No encontramos una cuenta de Instagram profesional vinculada a tus páginas de Facebook. "
+                         "Pasá Instagram a cuenta profesional (Empresa o Creador), vinculala a la página del negocio "
+                         "desde Meta Business Suite y volvé a conectar, dándole permiso a Cotorra sobre esa página "
+                         "y esa cuenta.")
+    cuenta = next((c for c in cuentas if c["pagina_id"] == CONFIG.fb_page_id), cuentas[0])
+    _guardar({"IG_API": "facebook", "IG_USER_ID": cuenta["id"], "IG_ACCESS_TOKEN": cuenta["token"],
+              "IG_USUARIO": cuenta["usuario"], "IG_TOKEN_VENCE": ""})
+    return cuenta["usuario"]
+
+
 def conectar_facebook(codigo: str) -> str:
     """Canjea el código por un token largo de usuario y toma la primera página que administra (se puede cambiar
     en Ajustes). Los tokens de página que salen de un token largo no vencen. Devuelve el nombre de la página."""
-    corto = _graph("oauth/access_token", client_id=ajuste("OAUTH_FACEBOOK_APP_ID"),
-                   client_secret=ajuste("OAUTH_FACEBOOK_APP_SECRET"), redirect_uri=_vuelta("facebook"), code=codigo)
-    largo = _graph("oauth/access_token", grant_type="fb_exchange_token", client_id=ajuste("OAUTH_FACEBOOK_APP_ID"),
-                   client_secret=ajuste("OAUTH_FACEBOOK_APP_SECRET"), fb_exchange_token=corto["access_token"])
+    largo = {"access_token": _token_largo_facebook(codigo, "facebook")}
     paginas = paginas_facebook(largo["access_token"])
     if not paginas:
         raise ErrorOAuth("Esa cuenta no administra ninguna página de Facebook (o no le diste permiso a Cotorra "

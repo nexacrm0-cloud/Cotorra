@@ -462,7 +462,8 @@ def ajustes(request: Request, slug: str):
     enmascarados = {k: ("guardado" if valores.get(k) else "") for k in SECRETOS}
     conexiones = {
         "instagram": {"disponible": oauth.disponible("instagram"), "conectado": CONFIG.instagram_configurado,
-                      "usuario": CONFIG.ig_usuario, "por_oauth": CONFIG.ig_api == "instagram"},
+                      "usuario": CONFIG.ig_usuario,
+                      "por_oauth": CONFIG.ig_api == "instagram" or bool(CONFIG.ig_usuario)},
         "tiktok": {"disponible": oauth.disponible("tiktok"), "conectado": CONFIG.tiktok_configurado,
                    "usuario": CONFIG.tiktok_usuario, "por_oauth": bool(CONFIG.tiktok_refresh_token)},
         "youtube": {"disponible": oauth.disponible("youtube"), "conectado": CONFIG.youtube_configurado,
@@ -481,7 +482,7 @@ def ajustes(request: Request, slug: str):
                "vision": ia.modelo("vision"), "uso": db.uso_del_mes()}
     voces = audio.voces_elevenlabs()
     ctx.update(usuario=u, valores=valores, enmascarados=enmascarados, conexiones=conexiones, ia_info=ia_info,
-               paginas_facebook=paginas_facebook,
+               paginas_facebook=paginas_facebook, instagram_por_facebook=oauth.instagram_por_facebook(),
                voces_elevenlabs=voces, hay_clave_elevenlabs=bool(oauth.ajuste("ELEVENLABS_API_KEY")))
     return _render(request, "negocio/ajustes.html", **ctx)
 
