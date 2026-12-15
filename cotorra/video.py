@@ -69,6 +69,10 @@ class Estilo:
     escala: float = 1.0         # multiplicador del tamaño de letra
     insignia: str = "circulo"   # circulo | texto | etiqueta | ninguna  (numeración en listas / volanta)
     robusto: bool = False       # conserva su efecto sobre fotos/clips (si no, pasa a texto claro con sombra)
+    contar: bool = False        # los números del texto cuentan desde cero (y los porcentajes llenan un anillo)
+    garabatos: bool = False     # círculos, subrayados y flechas a mano que se dibujan solos
+    transicion: str = ""        # cortina: cada escena entra con una cortina de comparación (antes y después)
+    motor: str = ""             # hyperframes: lo dibuja HyperFrames (HTML + GSAP); si no está, el motor propio
 
 
 DEFINICIONES: dict[str, Estilo] = {e.nombre: e for e in [
@@ -105,6 +109,35 @@ DEFINICIONES: dict[str, Estilo] = {e.nombre: e for e in [
            insignia="texto"),
     Estilo("glitch", "Glitch: colores desfasados e interferencias digitales", familia="condensada", efecto="glitch",
            animacion="glitch", fondo="glitch", centrado=True, mayusculas=True, escala=1.35),
+    Estilo("recorte", "Recorte: palabras en papeles recortados que se pegan como un collage", familia="condensada",
+           efecto="recorte", animacion="pop", fondo="carton", centrado=True, mayusculas=True, escala=1.15,
+           insignia="etiqueta", robusto=True),
+    Estilo("dato", "Dato: los números cuentan hasta su valor y los porcentajes llenan un anillo, ideal para cifras",
+           familia="condensada", efecto="cifra", animacion="subir", fondo="grafico", centrado=True, escala=1.05,
+           y_texto=0.56, insignia="texto", contar=True),
+    Estilo("antesdespues", "Antes y después: una cortina con manija revela cada escena, ideal para mostrar cambios",
+           efecto="cajas", animacion="subir", fondo="dividido", centrado=True, y_texto=0.5, robusto=True,
+           transicion="cortina"),
+    Estilo("cine", "Cine: títulos que aparecen con máscara, luces en movimiento y grano de película (HyperFrames)",
+           familia="condensada", animacion="fundido", centrado=True, mayusculas=True, escala=1.1, insignia="etiqueta",
+           motor="hyperframes"),
+    Estilo("garabato", "Garabato: marcador sobre papel, con círculos, subrayados y flechas que se dibujan solos",
+           familia="manuscrita", efecto="marcador", animacion="trazo", fondo="cuaderno", y_texto=0.47, escala=1.1,
+           insignia="texto", garabatos=True),
+    Estilo("artnouveau", "Art nouveau: papel crema con marco de enredaderas y letras elegantes, ideal para cafés y estética",
+           familia="elegante", animacion="fundido", fondo="nouveau", centrado=True, escala=0.86, y_texto=0.47,
+           insignia="texto"),
+    Estilo("bauhaus", "Bauhaus: círculos, bloques y diagonales de color, ordenado y moderno, ideal para estudios y diseño",
+           efecto="cajas", animacion="deslizar", fondo="bauhaus", mayusculas=True, y_texto=0.58, escala=0.95,
+           insignia="etiqueta", robusto=True),
+    Estilo("pixel", "8 bits: letras pixeladas y paisaje de videojuego retro, ideal para público joven y gamer",
+           efecto="pixel", animacion="pop", fondo="pixel", centrado=True, mayusculas=True, y_texto=0.42, escala=1.05,
+           insignia="etiqueta", robusto=True),
+    Estilo("acuarela", "Acuarela: manchas de pintura que se funden sobre papel, suave y artesanal, ideal para té, flores y bienestar",
+           familia="serif", animacion="fundido", fondo="acuarela", centrado=True, y_texto=0.47, insignia="texto"),
+    Estilo("vaporwave", "Vaporwave: sol a rayas, grilla en perspectiva y degradé rosa y violeta, nostalgia de los 90",
+           familia="condensada", efecto="vapor", animacion="deslizar", fondo="vaporwave", centrado=True, mayusculas=True,
+           tracking=0.05, y_texto=0.36, escala=1.2, insignia="etiqueta", robusto=True),
 ]}
 ESTILOS_3D = [
     Estilo("texto3d", "Texto 3D: letras con volumen que giran sobre un piso en perspectiva", familia="condensada",
@@ -307,6 +340,24 @@ def aspecto(nombre: str, paleta: dict, con_medio: bool = False) -> Aspecto:
         f1, f2, texto = _mezclar(oscuro, "#000000", 0.8), _mezclar(oscuro, "#000000", 0.55), claro
     elif est.fondo == "isometrico":
         f1, f2 = _mezclar(claro, "#ffffff", 0.65), _mezclar(claro, "#ffffff", 0.3)
+    elif est.fondo == "carton":
+        f1, f2, texto = _mezclar(claro, "#c9a77c", 0.7), _mezclar(claro, "#b38d61", 0.7), oscuro
+    elif est.fondo == "grafico":
+        f1, f2, texto = _mezclar(oscuro, "#000000", 0.55), _mezclar(oscuro, "#000000", 0.25), claro
+    elif est.fondo == "dividido":
+        f1, f2, texto = _mezclar(oscuro, "#000000", 0.3), _mezclar(oscuro, "#000000", 0.1), claro
+    elif est.fondo == "nouveau":
+        f1, f2, texto = _mezclar(claro, "#f6ecd6", 0.7), _mezclar(claro, "#ead9b6", 0.65), _mezclar(oscuro, "#3a2a1a", 0.4)
+    elif est.fondo == "bauhaus":
+        f1, f2, texto = "#f1ece2", "#e8e1d3", "#151515"
+    elif est.fondo == "pixel":
+        f1, f2, texto = _mezclar(oscuro, "#1a1440", 0.6), _mezclar(acento, "#ff8a5c", 0.4), "#ffffff"
+    elif est.fondo == "acuarela":
+        f1, f2, texto = "#fbf8f2", "#f4efe6", _mezclar(oscuro, "#2b2b35", 0.5)
+    elif est.fondo == "vaporwave":
+        f1, f2, texto = "#2a0f4f", "#ff6ec7", "#ffffff"
+    elif est.fondo == "cuaderno":
+        f1, f2, texto = _mezclar(claro, "#ffffff", 0.85), _mezclar(claro, "#ffffff", 0.7), oscuro
     if efecto in ("cajas", "barra"):
         texto = oscuro
     if est.marco in ("burbuja", "polaroid", "carta", "cubo", "panel"):
@@ -320,6 +371,58 @@ def aspecto(nombre: str, paleta: dict, con_medio: bool = False) -> Aspecto:
 
 
 # ------------------------------------------------------------------ efectos de texto (sprites por palabra)
+
+def _papel(ancho: int, alto: int, color: str, semilla: int, irregular: float = 5.0) -> Image.Image:
+    """Papel recortado a mano: rectángulo con los bordes rasgados (irregulares)."""
+    rng = np.random.default_rng(semilla)
+    paso = 16
+    puntos = []
+    for x in range(0, ancho, paso):
+        puntos.append((x, rng.uniform(0, irregular)))
+    for y in range(0, alto, paso):
+        puntos.append((ancho - rng.uniform(0, irregular), y))
+    for x in range(ancho, 0, -paso):
+        puntos.append((x, alto - rng.uniform(0, irregular)))
+    for y in range(alto, 0, -paso):
+        puntos.append((rng.uniform(0, irregular), y))
+    img = Image.new("RGBA", (ancho + 1, alto + 1), (0, 0, 0, 0))
+    ImageDraw.Draw(img).polygon(puntos, fill=_hex(color))
+    img.alpha_composite(_ruido(ancho + 1, alto + 1, 14, semilla=semilla % 97).filter(ImageFilter.GaussianBlur(0.6)),
+                        (0, 0))
+    mascara = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mascara).polygon(puntos, fill=255)
+    img.putalpha(mascara)
+    return img
+
+
+_CIFRA = re.compile(r"([^\d]*?)(\d+(?:[.,]\d{3})*)(?:([.,])(\d{1,2}))?(\D*)")
+
+
+def _cifra(palabra: str) -> dict | None:
+    """Si la palabra es una cifra («70%», «$15.000», «3,5»), devuelve cómo contarla; si no, None."""
+    m = _CIFRA.fullmatch(palabra)
+    if not m:
+        return None
+    previo, entero, sep_dec, decimales, resto = m.groups()
+    if not previo and not resto.strip(".,;:!?") and len(entero) == 4 and entero[:2] in ("19", "20"):
+        return None  # un año: no tiene sentido contarlo desde cero
+    sep_mil = next((c for c in entero if c in ".,"), "")
+    valor = int(entero.replace(".", "").replace(",", ""))
+    if decimales:
+        valor += int(decimales) / 10 ** len(decimales)
+    return {"previo": previo, "resto": resto, "valor": valor, "sep_mil": sep_mil, "sep_dec": sep_dec or "",
+            "decimales": len(decimales or "")}
+
+
+def _formatear_cifra(c: dict, valor: float) -> str:
+    if c["decimales"]:
+        entero, dec = f"{valor:.{c['decimales']}f}".split(".")
+    else:
+        entero, dec = str(int(round(valor))), ""
+    if c["sep_mil"]:
+        entero = f"{int(entero):,}".replace(",", c["sep_mil"])
+    return c["previo"] + entero + (c["sep_dec"] + dec if dec else "") + c["resto"]
+
 
 def _legible_sobre(fondo: str, asp: "Aspecto") -> str:
     return asp.oscuro if _lum(fondo) > 140 else "#ffffff"
@@ -375,10 +478,56 @@ def _sprite_palabra(palabra: str, tamano: int, asp: Aspecto, destacada: bool) ->
         d.text((px - x0, py + asc), palabra, font=f, fill=_hex(asp.oscuro), anchor="ls")
         return img, 0
 
+    if efecto == "recorte":
+        # Cada palabra en su papelito recortado, un poco torcido y con sombra, como un collage.
+        semilla = zlib.crc32(palabra.encode())
+        papeles = [_mezclar(asp.claro, "#ffffff", 0.7), "#ffffff", _mezclar(asp.claro, "#f3e6c8", 0.5)]
+        fondo = asp.acento if destacada else papeles[semilla % 3]
+        px, py = int(tamano * 0.2), int(tamano * 0.1)
+        hoja = _papel(ancho + 2 * px, alto + 2 * py, fondo, semilla, irregular=max(3.0, tamano * 0.05))
+        ImageDraw.Draw(hoja).text((px - x0, py + asc), palabra, font=f, fill=_hex(_legible_sobre(fondo, asp)),
+                                  anchor="ls")
+        giro = ((semilla % 1000) / 1000 - 0.5) * 7
+        hoja = hoja.rotate(giro, expand=True, resample=Image.BICUBIC)
+        m = int(tamano * 0.16)
+        img = Image.new("RGBA", (hoja.width + 2 * m, hoja.height + 2 * m), (0, 0, 0, 0))
+        sombra = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        sombra.paste((0, 0, 0, 110), (m + 5, m + 8), hoja.getchannel("A"))
+        img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(6)))
+        img.alpha_composite(hoja, (m, m))
+        return img, m + (hoja.width - (ancho + 2 * px)) // 2
+
+    if efecto == "pixel":
+        # Letras de videojuego: se dibujan chiquitas, sin suavizado, y se agrandan con píxeles duros.
+        bloque = max(4, tamano // 16)
+        chica = fuente(max(8, tamano // bloque), familia)
+        cx0, _, cx1, _ = chica.getbbox(palabra, anchor="ls")
+        casc, cdesc = chica.getmetrics()
+        lienzo = Image.new("RGBA", (cx1 - cx0 + 4, casc + cdesc + 4), (0, 0, 0, 0))
+        color = asp.acento if destacada else asp.texto
+        ImageDraw.Draw(lienzo).text((1 - cx0, 1 + casc), palabra, font=chica, fill=_hex(color), anchor="ls")
+        alfa = lienzo.getchannel("A").point(lambda v: 255 if v > 110 else 0)
+        lienzo.putalpha(alfa)
+        grande = lienzo.resize((lienzo.width * bloque, lienzo.height * bloque), Image.NEAREST)
+        img = Image.new("RGBA", (grande.width + bloque, grande.height + bloque), (0, 0, 0, 0))
+        sombra = Image.new("RGBA", grande.size, _hex(_mezclar(asp.oscuro, "#000000", 0.5)))
+        sombra.putalpha(grande.getchannel("A"))
+        img.alpha_composite(sombra, (bloque, bloque))
+        img.alpha_composite(grande, (0, 0))
+        return img, 0
+
     m = int(tamano * 0.3)
     img = Image.new("RGBA", (ancho + 2 * m, alto + 2 * m), (0, 0, 0, 0))
     pos = (m - x0, m + asc)
     d = ImageDraw.Draw(img)
+
+    if efecto == "vapor":
+        # Vaporwave: dos sombras corridas (cian y magenta) detrás de la letra blanca.
+        paso = max(3, int(tamano * 0.045))
+        for color, k in (("#3ee8ff", 2), ("#ff4fd8", 1)):
+            d.text((pos[0] + paso * k, pos[1] + paso * k), palabra, font=f, fill=_hex(color), anchor="ls")
+        d.text(pos, palabra, font=f, fill=_hex("#fff36b" if destacada else "#ffffff"), anchor="ls")
+        return img, m
 
     if efecto == "neon":
         # Tubo de neón: letra fina con un borde de color, núcleo casi blanco y halo difuso.
@@ -436,6 +585,8 @@ def _sprite_palabra(palabra: str, tamano: int, asp: Aspecto, destacada: bool) ->
         return img, m
 
     color = asp.acento if destacada else asp.texto
+    if efecto == "cifra" and destacada and _lum(asp.acento) < 70:
+        color = _mezclar(asp.acento, "#ffffff", 0.45)  # sobre el fondo oscuro, que la cifra brille
     if asp.estilo.tracking:
         _texto_espaciado(img, pos, palabra, f, _hex(color), int(tamano * asp.estilo.tracking), asp.sombra, tamano)
         return img, m
@@ -462,6 +613,8 @@ class Palabra:
     destacada: bool = False
     margen: int = 0
     letras: int = 0
+    cifra: dict | None = None   # estilo Dato: la palabra es un número que cuenta desde cero
+    tamano: int = 0
 
 
 @dataclass
@@ -487,6 +640,10 @@ class Escena:
     duracion: float = 0.0
     subtitulos: list[Subtitulo] = field(default_factory=list)
     vitrina: dict | None = None   # producto del catálogo como protagonista (recorte, precio, talles, etiqueta)
+    texto: str = ""
+    anillo: tuple | None = None   # estilo Dato: (cx, cy, radio, palabra con el porcentaje)
+    trazos: list[tuple] = field(default_factory=list)  # estilo Garabato: (puntos, color, grosor, inicio, duración)
+    cache_cifras: dict = field(default_factory=dict)
 
 
 def _etiqueta(texto: str, tamano: int, asp: Aspecto) -> Image.Image:
@@ -592,6 +749,8 @@ def _maquetar(texto: str, destacado: list[str], tipo: str, ancho: int, alto: int
         texto = texto.upper()
     palabras = texto.split()
     marcadas = {_normal(w) for frase in destacado for w in frase.split()}
+    if est.contar:
+        marcadas |= {_normal(w) for w in palabras if _cifra(w)}
     if est.animacion == "una_palabra" and not estatico:
         return _maquetar_una_palabra(palabras, marcadas, ancho, alto, asp), None, None, True
 
@@ -609,6 +768,8 @@ def _maquetar(texto: str, destacado: list[str], tipo: str, ancho: int, alto: int
         en_caja = asp.efecto in ("cajas", "barra")
         if asp.efecto == "barra":
             hueco = 0  # barras continuas
+        elif asp.efecto == "recorte":
+            hueco = int(tamano * 0.14)
         elif en_caja:
             hueco = int(tamano * 0.12)
         else:
@@ -631,6 +792,8 @@ def _maquetar(texto: str, destacado: list[str], tipo: str, ancho: int, alto: int
         alto_linea = sprites[0][0].height + 8
     elif en_caja:
         alto_linea = sprites[0][0].height + int(tamano * 0.1)
+    elif asp.efecto == "recorte":
+        alto_linea = int((asc + desc) * 1.18)
     else:
         alto_linea = int((asc + desc) * (1.02 + est.tracking))
     alto_bloque = alto_linea * len(lineas)
@@ -651,7 +814,8 @@ def _maquetar(texto: str, destacado: list[str], tipo: str, ancho: int, alto: int
             else:
                 retraso = 0.15 + orden * (0.09 if est.animacion == "maquina" else 0.07)
             resultado.append(Palabra(sprite, int(x - m), y0 + n * alto_linea - m, retraso,
-                                     _normal(palabras[i]) in marcadas, m, len(palabras[i])))
+                                     _normal(palabras[i]) in marcadas, m, len(palabras[i]),
+                                     _cifra(palabras[i]) if est.contar else None, tamano))
             letras_previas += len(palabras[i]) + 1
             cajas.append((int(x), y0 + n * alto_linea, int(x + visibles[i]), y0 + (n + 1) * alto_linea))
             x += visibles[i] + hueco
@@ -929,6 +1093,9 @@ class Lienzo:
             self.fijo = fijo
         elif self.tipo in ("piso3d", "espacio", "flotantes", "estudio", "isometrico"):
             self._iniciar_3d(ancho, alto, asp)
+        elif self.tipo in ("carton", "grafico", "dividido", "cuaderno", "nouveau", "bauhaus", "pixel", "acuarela",
+                           "vaporwave"):
+            self.fijo = self._fondo_dibujado(ancho, alto, asp)
         elif self.tipo == "glitch":
             fijo = _degrade(ancho, alto, asp.fondo1, asp.fondo2)
             fijo.alpha_composite(_ruido(ancho, alto, 30, semilla=13))
@@ -936,6 +1103,196 @@ class Lienzo:
             for y in range(0, alto, 3):
                 d.line((0, y, ancho, y), fill=(0, 0, 0, 55))
             self.fijo = fijo
+
+    def _fondo_dibujado(self, ancho: int, alto: int, asp: Aspecto) -> Image.Image:
+        """Fondos fijos de Recorte (cartón con recortes), Dato (grilla de gráfico), Antes y después (pantalla
+        partida) y Garabato (hoja de cuaderno)."""
+        fijo = _degrade(ancho, alto, asp.fondo1, asp.fondo2)
+        capa = Image.new("RGBA", (ancho, alto), (0, 0, 0, 0))  # líneas semitransparentes: se mezclan al final
+        d = ImageDraw.Draw(capa)
+        rng = np.random.default_rng(21)
+        if self.tipo == "carton":
+            fijo.alpha_composite(_ruido(ancho, alto, 30, semilla=4))
+            colores = [asp.acento, _mezclar(asp.claro, "#ffffff", 0.5), _mezclar(asp.oscuro, asp.acento, 0.4), "#f4ecd8"]
+            for k, (fx, fy) in enumerate(((0.08, 0.1), (0.82, 0.14), (0.12, 0.84), (0.86, 0.8), (0.5, 0.04),
+                                          (0.55, 0.95))):
+                w, h = int(ancho * rng.uniform(0.22, 0.38)), int(ancho * rng.uniform(0.12, 0.22))
+                hoja = _papel(w, h, colores[k % len(colores)], 100 + k, irregular=7)
+                hoja = _con_alfa(hoja.rotate(rng.uniform(-18, 18), expand=True, resample=Image.BICUBIC), 0.55)
+                _pegar(fijo, hoja, int(ancho * fx - hoja.width / 2), int(alto * fy - hoja.height / 2))
+            for fx, fy, giro in ((0.2, 0.06, 20), (0.78, 0.9, -15)):  # tiras de cinta
+                cinta = Image.new("RGBA", (200, 56), _hex("#efe2b8", 170)).rotate(giro, expand=True,
+                                                                                  resample=Image.BICUBIC)
+                _pegar(fijo, cinta, int(ancho * fx), int(alto * fy))
+            fijo.alpha_composite(self._vineta(ancho, alto, 110))
+        elif self.tipo == "grafico":
+            paso = 90 * ancho // 1080
+            for x in range(0, ancho, paso):
+                d.line((x, 0, x, alto), fill=_hex(asp.claro, 14), width=1)
+            for y in range(0, alto, paso):
+                d.line((0, y, ancho, y), fill=_hex(asp.claro, 14), width=1)
+            base = int(alto * 0.86)
+            d.line((MARGEN, base, ancho - MARGEN, base), fill=_hex(asp.claro, 60), width=3)
+            self.barras = [(MARGEN + 30 + k * 120, rng.uniform(0.25, 1.0), rng.uniform(0, 6)) for k in
+                           range((ancho - 2 * MARGEN - 60) // 120 + 1)]
+            self.base_barras = base
+            fijo.alpha_composite(self._vineta(ancho, alto, 150))
+        elif self.tipo == "dividido":
+            mitad = Image.new("RGBA", (ancho // 2, alto), _hex(_mezclar(asp.fondo1, asp.acento, 0.28)))
+            fijo.alpha_composite(mitad, (ancho // 2, 0))
+            fijo.alpha_composite(_ruido(ancho, alto, 12, semilla=8))
+            d.line((ancho // 2, 0, ancho // 2, alto), fill=_hex(asp.claro, 70), width=3)
+        elif self.tipo == "nouveau":
+            self._nouveau(fijo, d, ancho, alto, asp)
+        elif self.tipo == "bauhaus":
+            self._bauhaus(d, ancho, alto, asp)
+        elif self.tipo == "pixel":
+            self._pixel(fijo, ancho, alto, asp, rng)
+        elif self.tipo == "acuarela":
+            self._acuarela(fijo, ancho, alto, asp)
+        elif self.tipo == "vaporwave":
+            self._vaporwave(d, ancho, alto)
+        else:  # cuaderno
+            fijo.alpha_composite(_ruido(ancho, alto, 10, semilla=6))
+            renglon = 74 * ancho // 1080
+            for y in range(int(alto * 0.08), alto, renglon):
+                d.line((0, y, ancho, y), fill=_hex("#7fa7d6", 70), width=2)
+            d.line((MARGEN - 24, 0, MARGEN - 24, alto), fill=_hex("#e07a7a", 120), width=3)
+            for y in (alto * 0.2, alto * 0.5, alto * 0.8):  # agujeros de carpeta
+                d.ellipse((22, y - 18, 58, y + 18), fill=_hex(_mezclar(asp.fondo1, "#000000", 0.18)))
+        fijo.alpha_composite(capa)
+        return fijo
+
+    @staticmethod
+    def _nouveau(fijo: Image.Image, d: ImageDraw.ImageDraw, ancho: int, alto: int, asp: Aspecto) -> None:
+        """Marco art nouveau: doble filete con esquinas en arco y tallos con hojas que suben por los costados."""
+        fijo.alpha_composite(_ruido(ancho, alto, 14, semilla=12))
+        oro = _mezclar(asp.acento, "#b08a3e", 0.5)
+        m = 56
+        for inset, grosor in ((m, 4), (m + 16, 2)):
+            d.rounded_rectangle((inset, inset, ancho - inset, alto - inset), radius=150, outline=_hex(oro, 230),
+                                width=grosor)
+        for lado in (1, -1):  # tallos ondulados con hojas
+            x_base = m + 40 if lado == 1 else ancho - m - 40
+            puntos = [(x_base + lado * 26 * math.sin(y / 120), y) for y in range(int(alto * 0.2), int(alto * 0.8), 6)]
+            d.line(puntos, fill=_hex(oro, 200), width=4, joint="curve")
+            for k, (x, y) in enumerate(puntos[::14]):
+                dx = lado * (1 if k % 2 else -1) * 34
+                d.ellipse((x + dx - 22, y - 11, x + dx + 22, y + 11), fill=_hex(oro, 150))
+        for cx, cy in ((ancho / 2, m + 8), (ancho / 2, alto - m - 8)):  # flor en el centro de arriba y abajo
+            for k in range(6):
+                a = k * math.pi / 3
+                d.ellipse((cx + 26 * math.cos(a) - 16, cy + 26 * math.sin(a) - 16, cx + 26 * math.cos(a) + 16,
+                           cy + 26 * math.sin(a) + 16), fill=_hex(oro, 210))
+            d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=_hex(asp.acento))
+
+    @staticmethod
+    def _bauhaus(d: ImageDraw.ImageDraw, ancho: int, alto: int, asp: Aspecto) -> None:
+        """Composición geométrica: círculo, medio círculo, bloque y diagonal, con los colores de la marca + negro."""
+        negro, rojo, amarillo = "#151515", asp.acento, _mezclar(asp.acento, "#f2c230", 0.55)
+        azul = _mezclar(asp.oscuro, "#1f4fa3", 0.55)
+        d.ellipse((ancho * 0.42, alto * 0.04, ancho * 0.42 + 560, alto * 0.04 + 560), fill=_hex(rojo))
+        d.rectangle((0, alto * 0.08, ancho * 0.34, alto * 0.3), fill=_hex(azul))
+        d.pieslice((ancho * 0.05, alto * 0.24, ancho * 0.05 + 520, alto * 0.24 + 520), 180, 360, fill=_hex(amarillo))
+        d.polygon([(0, alto * 0.42), (ancho, alto * 0.36), (ancho, alto * 0.38), (0, alto * 0.44)], fill=_hex(negro))
+        d.rectangle((ancho * 0.82, alto * 0.82, ancho * 0.82 + 110, alto * 0.82 + 110), fill=_hex(rojo))
+        for k in range(5):
+            d.ellipse((MARGEN + k * 44, alto * 0.88, MARGEN + k * 44 + 22, alto * 0.88 + 22), fill=_hex(negro))
+
+    @staticmethod
+    def _pixel(fijo: Image.Image, ancho: int, alto: int, asp: Aspecto, rng) -> None:
+        """Paisaje de videojuego: cielo en franjas, estrellas, montañas y piso de bloques, todo en píxeles."""
+        p = 12
+        chico = Image.new("RGBA", (ancho // p, alto // p), (0, 0, 0, 0))
+        d = ImageDraw.Draw(chico)
+        w, h = chico.size
+        for i in range(8):  # cielo en franjas (como una paleta limitada)
+            d.rectangle((0, h * i / 14, w, h * (i + 1) / 14), fill=_hex(_mezclar(asp.fondo1, asp.fondo2, i / 8)))
+        d.rectangle((0, h * 8 / 14, w, h), fill=_hex(asp.fondo2))
+        for _ in range(40):
+            x, y = int(rng.uniform(0, w)), int(rng.uniform(0, h * 0.45))
+            d.point((x, y), fill=(255, 255, 255, 220))
+        d.ellipse((w * 0.68, h * 0.1, w * 0.68 + 14, h * 0.1 + 14), fill=_hex("#fff3b0"))
+        for x0, alto_m, color in ((-10, 0.3, _mezclar(asp.oscuro, "#3b2a6b", 0.5)), (30, 0.24, _mezclar(asp.oscuro, "#24184a", 0.6))):
+            cima = h * (0.78 - alto_m)
+            d.polygon([(x0, h * 0.78), (x0 + 30, cima), (x0 + 60, h * 0.78)], fill=_hex(color))
+            d.polygon([(x0 + 40, h * 0.78), (x0 + 75, cima + 8), (x0 + 110, h * 0.78)], fill=_hex(color))
+        verde, tierra = _mezclar(asp.acento, "#3fbf4f", 0.6), _mezclar(asp.oscuro, "#7a4a24", 0.5)
+        d.rectangle((0, h * 0.78, w, h * 0.8), fill=_hex(verde))
+        d.rectangle((0, h * 0.8, w, h), fill=_hex(tierra))
+        for x in range(0, w, 6):
+            for y in range(int(h * 0.82), h, 5):
+                d.point(((x + (y // 5) * 3) % w, y), fill=_hex(_mezclar(tierra, "#000000", 0.3)))
+        fijo.alpha_composite(chico.resize((ancho, alto), Image.NEAREST))
+
+    @staticmethod
+    def _acuarela(fijo: Image.Image, ancho: int, alto: int, asp: Aspecto) -> None:
+        """Manchas de acuarela: formas irregulares con borde más oscuro (donde se seca el pigmento)."""
+        fijo.alpha_composite(_ruido(ancho, alto, 16, semilla=31))
+        rng = np.random.default_rng(17)
+        tintas = [asp.acento, _mezclar(asp.acento, "#7fb3d5", 0.5), _mezclar(asp.claro, asp.acento, 0.4),
+                  _mezclar(asp.acento, "#e8a0b4", 0.5)]
+        for k, (fx, fy, tam) in enumerate(((0.15, 0.12, 0.75), (0.9, 0.25, 0.6), (0.1, 0.85, 0.7), (0.85, 0.9, 0.65),
+                                           (0.55, 0.05, 0.45))):
+            r = ancho * tam / 2
+            cx, cy = ancho * fx, alto * fy
+            puntos = []
+            for i in range(48):
+                a = i / 48 * 2 * math.pi
+                rr = r * (0.75 + 0.25 * math.sin(3 * a + k) + rng.uniform(-0.08, 0.08))
+                puntos.append((cx + rr * math.cos(a), cy + rr * 0.8 * math.sin(a)))
+            mascara = Image.new("L", (ancho, alto), 0)
+            ImageDraw.Draw(mascara).polygon(puntos, fill=255)
+            mascara = mascara.filter(ImageFilter.GaussianBlur(10))
+            borde = mascara.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(3))
+            capa = Image.new("RGBA", (ancho, alto), _hex(tintas[k % len(tintas)]))
+            capa.putalpha(mascara.point(lambda v: int(v * 0.5)))
+            fijo.alpha_composite(capa)
+            filo = Image.new("RGBA", (ancho, alto), _hex(_mezclar(tintas[k % len(tintas)], "#000000", 0.2)))
+            filo.putalpha(borde.point(lambda v: min(255, v * 5)))
+            fijo.alpha_composite(filo)
+
+    @staticmethod
+    def _vaporwave(d: ImageDraw.ImageDraw, ancho: int, alto: int) -> None:
+        """Sol a rayas sobre el horizonte (la grilla del piso se mueve en _grilla_vapor)."""
+        horizonte = int(alto * 0.62)
+        cx, r = ancho / 2, ancho * 0.36
+        for y in range(int(horizonte - 2 * r), horizonte):
+            dy = y - (horizonte - r)
+            if abs(dy) > r:
+                continue
+            franja = (horizonte - y) < r * 0.9 and int((horizonte - y) / 22) % 2 == 0 and (horizonte - y) < r
+            if franja and (horizonte - y) < r * 0.75:
+                continue  # rayas del sol
+            mitad = math.sqrt(r * r - dy * dy)
+            t = (y - (horizonte - 2 * r)) / (2 * r)
+            color = _mezclar("#fff36b", "#ff3ea5", min(1.0, max(0.0, t * 1.3)))
+            d.line((cx - mitad, y, cx + mitad, y), fill=_hex(color))
+        d.rectangle((0, horizonte, ancho, alto), fill=_hex("#1b0835"))
+
+    def _grilla_vapor(self, img: Image.Image, t: float) -> None:
+        capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa)
+        w, h = self.ancho, self.alto
+        hy, cx = int(h * 0.62), w / 2
+        for i in range(-12, 13):
+            d.line((cx + i * 14, hy, cx + i * w * 0.2, h), fill=(255, 79, 216, 200), width=3)
+        avance = (t * 0.6) % 1.0
+        for k in range(14):
+            distancia = 1 + k - avance
+            if distancia > 0.25:
+                y = hy + (h - hy) / distancia
+                d.line((0, y, w, y), fill=(255, 79, 216, int(220 * min(1.0, 1.6 / distancia))), width=3)
+        img.alpha_composite(capa)
+
+    def _barras(self, img: Image.Image, t: float) -> None:
+        """Dato: barras de gráfico que suben y bajan suavemente detrás del texto."""
+        capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa)
+        for x, altura, fase in self.barras:
+            h = self.alto * 0.1 * altura * (0.75 + 0.25 * math.sin(0.9 * t + fase))
+            d.rectangle((x, self.base_barras - h, x + 70, self.base_barras), fill=_hex(self.asp.acento, 34))
+        img.alpha_composite(capa)
 
     @staticmethod
     def _franja(aw: int, ah: int, color: str, alfa: int) -> Image.Image:
@@ -1104,6 +1461,10 @@ class Lienzo:
                 self._interferencia(img, t)
             elif self.tipo in ("piso3d", "espacio", "flotantes", "isometrico"):
                 self._capa_3d(img, t)
+            elif self.tipo == "grafico":
+                self._barras(img, t)
+            elif self.tipo == "vaporwave":
+                self._grilla_vapor(img, t)
         else:
             img = self._animado(t)
         if self.tipo == "noticia" and not medio:
@@ -1249,14 +1610,74 @@ def _dibujar_escena(img: Image.Image, esc: Escena, t_local: float, final: bool, 
         sprite, x, y = esc.insignia
         a = ease(t_local / 0.3) if animar else 1.0
         _pegar(img, _con_alfa(sprite, round(min(a, salida), 2)), x, y + int((1 - a) * 30))
+    if esc.anillo:
+        _dibujar_anillo(img, esc, t_local if animacion != "estatica" else 99, salida)
     for p in esc.palabras:
+        if p.cifra and animacion != "estatica":
+            p = _palabra_contando(esc, p, t_local)
         if animacion == "estatica":
             _dibujar_palabra(img, p, 1.0, 0.0, 1.0, 1.0)
             continue
         alfa, dx, dy, escala, visible = _aparicion(animacion, t_local, p)
         _dibujar_palabra(img, p, min(alfa, salida), dy - (1 - salida) * 40, escala, visible, dx)
+    if esc.trazos:
+        _dibujar_trazos(img, esc.trazos, t_local if animacion != "estatica" else 99, salida)
     if animacion == "teclear":
         _dibujar_cursor(img, esc, t_local, salida)
+
+
+DURACION_CONTEO = 1.1
+
+
+def _palabra_contando(esc: Escena, p: Palabra, t: float) -> Palabra:
+    """Dato: mientras cuenta, la cifra se redibuja con el valor del momento, centrada donde va la final."""
+    avance = ease((t - p.retraso) / DURACION_CONTEO)
+    if avance >= 1:
+        return p
+    texto = _formatear_cifra(p.cifra, p.cifra["valor"] * avance)
+    clave = (texto, p.tamano)
+    if clave not in esc.cache_cifras:
+        esc.cache_cifras[clave] = _sprite_palabra(texto, p.tamano, esc.aspecto, True)[0]
+    sprite = esc.cache_cifras[clave]
+    from dataclasses import replace
+    return replace(p, sprite=sprite, x=p.x + (p.sprite.width - sprite.width) // 2)
+
+
+def _dibujar_anillo(img: Image.Image, esc: Escena, t: float, salida: float) -> None:
+    cx, cy, radio, p = esc.anillo
+    asp = esc.aspecto
+    avance = ease((t - p.retraso) / DURACION_CONTEO)
+    alfa = min(1.0, max(0.0, (t - p.retraso + 0.3) / 0.3), salida)
+    if alfa <= 0.01:
+        return
+    capa = Image.new("RGBA", (radio * 2 + 40, radio * 2 + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    caja = (20, 20, 20 + radio * 2, 20 + radio * 2)
+    grosor = max(14, radio // 6)
+    d.ellipse(caja, outline=_hex(asp.claro, 40), width=grosor)
+    fraccion = p.cifra["valor"] / 100 * avance
+    if fraccion > 0.002:
+        brillo = asp.acento if _lum(asp.acento) >= 70 else _mezclar(asp.acento, "#ffffff", 0.45)
+        d.arc(caja, -90, -90 + 360 * fraccion, fill=_hex(brillo), width=grosor)
+    valor = _formatear_cifra(p.cifra, p.cifra["valor"] * avance)
+    d.text((20 + radio, 20 + radio), valor.strip(".,;:!?"), font=fuente(int(radio * 0.62), "condensada"),
+           fill=_hex(asp.claro), anchor="mm")
+    _pegar(img, _con_alfa(capa, round(alfa, 2)), cx - capa.width // 2, cy - capa.height // 2)
+
+
+def _dibujar_trazos(img: Image.Image, trazos: list[tuple], t: float, salida: float) -> None:
+    """Garabato: cada trazo aparece de a poco, como si lo dibujara un marcador."""
+    capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    for puntos, color, grosor, inicio, duracion in trazos:
+        avance = ease((t - inicio) / duracion)
+        if avance <= 0:
+            continue
+        n = max(2, int(round(len(puntos) * avance)))
+        d.line(puntos[:n], fill=_hex(color, int(235 * salida)), width=grosor, joint="curve")
+        for x, y in (puntos[0], puntos[n - 1]):  # puntas redondeadas
+            d.ellipse((x - grosor / 2, y - grosor / 2, x + grosor / 2, y + grosor / 2), fill=_hex(color, int(235 * salida)))
+    img.alpha_composite(capa)
 
 
 def _dibujar_cursor(img: Image.Image, esc: Escena, t: float, salida: float) -> None:
@@ -1559,6 +1980,70 @@ def _aspecto_vitrina(asp: Aspecto, y_texto: float) -> Aspecto:
     return replace(asp, estilo=estilo, texto=asp.tinta if est.marco else asp.texto)
 
 
+def _anillo(palabras: list[Palabra], insignia: tuple | None, ancho: int) -> tuple | None:
+    """Dato: el primer porcentaje de la escena (hasta 100 %) llena un anillo arriba del texto."""
+    if insignia or not palabras:
+        return None
+    for p in palabras:
+        c = p.cifra
+        if c and c["resto"].startswith("%") and 0 < c["valor"] <= 100:
+            radio = int(170 * ancho / 1080)
+            arriba = min(q.y + q.margen for q in palabras)
+            cy = arriba - radio - 70
+            return (ancho // 2, cy, radio, p) if cy - radio > 80 else None
+    return None
+
+
+def _garabatos(palabras: list[Palabra], tipo: str, asp: Aspecto, ancho: int) -> list[tuple]:
+    """Garabato: trazos a mano (círculos, subrayados, flecha) alrededor de las palabras clave. Cada trazo es una
+    lista de puntos que se dibuja de a poco, después de que aparece su palabra."""
+    if not palabras:
+        return []
+    color = asp.acento if _lum(asp.acento) < 200 else _mezclar(asp.acento, asp.oscuro, 0.45)
+    elegidas = [p for p in palabras if p.destacada] or [max(palabras, key=lambda p: p.sprite.width)]
+    trazos = []
+    for k, p in enumerate(elegidas[:3]):
+        rng = np.random.default_rng(p.x * 7 + p.y)
+        x0, x1 = p.x + p.margen, p.x + p.sprite.width - p.margen
+        y0, y1 = p.y + p.margen, p.y + p.sprite.height - p.margen
+        grosor = max(6, int((y1 - y0) * 0.07))
+        inicio = p.retraso + 0.4
+        if k % 2 == 0:  # círculo a mano: un poco más de una vuelta, irregular
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + (y1 - y0) * 0.05
+            rx, ry = (x1 - x0) / 2 + (y1 - y0) * 0.12, (y1 - y0) * 0.56
+            arranque = math.radians(rng.uniform(150, 210))
+            fase = rng.uniform(0, 6)
+            puntos = []
+            for i in range(120):  # vuelta y pico, apenas ovalada y con la punta que no cierra justo
+                u = i / 119
+                a = arranque + u * math.radians(390)
+                r = 1 + 0.035 * math.sin(2 * a + fase) + 0.08 * u
+                puntos.append((cx + rx * r * math.cos(a), cy + ry * r * math.sin(a) - 6 * u))
+            trazos.append((puntos, color, grosor, inicio, 0.5))
+        else:  # subrayado ondulado
+            y = y1 + (y1 - y0) * 0.02
+            puntos = [(x0 - 10 + (x1 - x0 + 20) * i / 40, y + 7 * math.sin(i * 0.55) + i * 0.15) for i in range(41)]
+            trazos.append((puntos, color, grosor, inicio, 0.4))
+    if tipo == "gancho":  # flecha curva que baja desde arriba a la derecha y señala el texto
+        p = palabras[0]
+        destino_x, destino_y = p.x + p.sprite.width / 2, p.y + p.margen - 14
+        origen = (min(ancho - MARGEN, destino_x + 330), destino_y - 250)
+        control = (origen[0] - 10, destino_y - 30)
+        curva = [((1 - u) ** 2 * origen[0] + 2 * (1 - u) * u * control[0] + u ** 2 * destino_x,
+                  (1 - u) ** 2 * origen[1] + 2 * (1 - u) * u * control[1] + u ** 2 * destino_y)
+                 for u in (i / 30 for i in range(31))]
+        if origen[1] > 60:
+            grosor = max(6, int(ancho / 1080 * 8))
+            inicio = palabras[-1].retraso + 0.5
+            trazos.append((curva, color, grosor, inicio, 0.45))
+            dx, dy = curva[-1][0] - curva[-4][0], curva[-1][1] - curva[-4][1]
+            angulo = math.atan2(dy, dx)
+            for lado in (2.6, -2.6):
+                punta = (destino_x + 46 * math.cos(angulo + lado), destino_y + 46 * math.sin(angulo + lado))
+                trazos.append(([(destino_x, destino_y), punta], color, grosor, inicio + 0.45, 0.15))
+    return trazos
+
+
 def _preparar(escenas: list[dict], formato: str, ancho: int, alto: int, paleta: dict, estilo: str,
               biblioteca: Path | None, estatico: bool = False, catalogo: dict | None = None) -> list[Escena]:
     salida, numero = [], 0
@@ -1587,6 +2072,11 @@ def _preparar(escenas: list[dict], formato: str, ancho: int, alto: int, paleta: 
                                                      e.get("tipo", "desarrollo"), ancho, alto, asp, num, estatico,
                                                      volanta)
         escena = Escena(palabras, insignia, e.get("tipo", "desarrollo"), medio, asp, tarjeta, una)
+        escena.texto = e.get("texto_pantalla", "")
+        if asp.estilo.contar and not una:
+            escena.anillo = _anillo(palabras, insignia, ancho)
+        if asp.estilo.garabatos and not una:
+            escena.trazos = _garabatos(palabras, escena.tipo, asp, ancho)
         if asp.estilo.animacion in ANIMACIONES_BLOQUE and (tarjeta or palabras) and not una:
             giro = -2.5 if asp.estilo.marco == "polaroid" else 0.0
             escena.bloque = (_componer_bloque(palabras, tarjeta, insignia, giro) if tarjeta
@@ -1640,6 +2130,9 @@ def renderizar_video(guion: dict, paleta: dict, usuario: str, destino: Path, voz
         genero = musica if (musica in motor_musica.GENEROS or musica == "ninguna") else \
             motor_musica.elegir(estilo, guion.get("etapa", ""), semilla)
         audio.escribir_wav(wav, audio.mezclar(voces, total, semilla, genero))
+        if DEFINICIONES[estilo].motor == "hyperframes" and _renderizar_hyperframes(
+                guion, escenas, paleta, usuario, total, wav, catalogo, destino):
+            return destino
 
         fondos = {e.medio: FondoMedio(e.medio, ancho, alto) for e in escenas if e.medio}
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -1654,6 +2147,7 @@ def renderizar_video(guion: dict, paleta: dict, usuario: str, destino: Path, voz
         assert proceso.stdin is not None
         try:
             anterior = -1
+            previo: Image.Image | None = None  # último cuadro de la escena anterior (para la cortina)
             for n in range(int(total * FPS)):
                 tg = n / FPS
                 idx = next((i for i, e in enumerate(escenas) if e.inicio <= tg < e.inicio + e.duracion),
@@ -1666,6 +2160,14 @@ def renderizar_video(guion: dict, paleta: dict, usuario: str, destino: Path, voz
                 t_local = tg - esc.inicio
                 img = lienzo.base(tg, medio, min(1.0, t_local / max(esc.duracion, 0.1)))
                 _dibujar_escena(img, esc, t_local, final=idx == len(escenas) - 1)
+                if (n + 1) / FPS >= esc.inicio + esc.duracion:
+                    previo_nuevo = img.copy()
+                else:
+                    previo_nuevo = None
+                if asp_base.estilo.transicion == "cortina" and idx > 0 and previo is not None:
+                    _cortina(img, previo, t_local, escenas[idx - 1].texto, esc.texto)
+                if previo_nuevo is not None:
+                    previo = previo_nuevo
                 sub = next((s for s in esc.subtitulos if s.inicio <= tg < s.fin), None)
                 if sub:
                     _dibujar_subtitulo(img, sub, tg, esc.aspecto or asp_base)
@@ -1679,6 +2181,97 @@ def renderizar_video(guion: dict, paleta: dict, usuario: str, destino: Path, voz
             raise RuntimeError("ffmpeg no pudo generar el video")
     _guardar_portada(escenas[0], lienzo, destino, ancho, alto)
     return destino
+
+
+def _renderizar_hyperframes(guion: dict, escenas: list[Escena], paleta: dict, usuario: str, total: float, wav: Path,
+                            catalogo: dict | None, destino: Path) -> bool:
+    """Estilo Cine: le pasa a HyperFrames los mismos tiempos, audio y subtítulos. Devuelve False si no se pudo
+    (sin Node o error de render): entonces el video sale con el motor propio."""
+    from . import hiperframes
+    from . import productos as cat
+    if not hiperframes.disponible():
+        print("  ! HyperFrames no está disponible (falta Node.js): el estilo Cine sale con el motor propio.")
+        return False
+    formato = guion.get("formato", "")
+    medios: dict[str, Path] = {}
+    datos, numero = [], 0
+    for e, g in zip(escenas, guion["escenas"]):
+        num = None
+        if formato in FORMATOS_NUMERADOS and g.get("tipo") == "desarrollo":
+            numero += 1
+            num = numero
+        d = {"inicio": e.inicio, "duracion": e.duracion, "tipo": g.get("tipo", "desarrollo"),
+             "texto": _limpiar(g.get("texto_pantalla", "")) or "…", "destacado": g.get("destacado") or [],
+             "numero": num, "subtitulos": [(s.inicio, s.fin, [(a, b, _limpiar(t)) for a, b, t in s.palabras])
+                                           for s in e.subtitulos]}
+        if e.medio:
+            nombre = f"m{len(medios)}{e.medio.suffix.lower()}"
+            medios[nombre] = e.medio
+            d["medio"], d["es_clip"] = nombre, e.medio.suffix.lower() == ".mp4"
+        item = (catalogo or {}).get(g.get("producto") or "") if e.vitrina else None
+        if item:
+            prod = item["producto"]
+            nombre = f"p{len(medios)}{Path(item['recorte']).suffix.lower()}"
+            medios[nombre] = Path(item["recorte"])
+            anterior = ""
+            if prod.get("precio_anterior", 0) and prod.get("precio_anterior", 0) > prod.get("precio", 0):
+                anterior = cat.precio_texto(prod.get("precio_anterior"), prod.get("moneda", "$"))
+            d["producto"] = {"imagen": nombre, "precio": cat.precio_texto(prod.get("precio"), prod.get("moneda", "$")),
+                             "anterior": anterior}
+        datos.append(d)
+    pagina = hiperframes.componer(datos, paleta, _limpiar(usuario), total, KICKERS.get(formato))
+    try:
+        # en Windows, Chrome a veces tarda en soltar archivos: que eso no cuente como falla del render
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as carpeta:
+            hiperframes.renderizar(Path(carpeta), pagina, wav, medios, destino)
+    except Exception as error:  # noqa: BLE001 - cualquier falla de Node/Chrome: sigue el motor propio
+        import sys
+        aviso = f"  ! {error}; el estilo Cine sale con el motor propio."
+        print(aviso.encode(sys.stdout.encoding or "utf-8", "replace").decode(sys.stdout.encoding or "utf-8"))
+        return False
+    primera = escenas[0]
+    momento = primera.inicio + max(0.5, min(primera.duracion * 0.8, primera.duracion - 0.2))
+    subprocess.run([audio.ffmpeg(), "-y", "-loglevel", "error", "-ss", f"{momento:.2f}", "-i", str(destino),
+                    "-frames:v", "1", "-q:v", "2", str(destino.with_name("portada.jpg"))], check=False)
+    destino.with_name("portada.json").write_text(json.dumps({"ms": int(momento * 1000)}), encoding="utf-8")
+    return True
+
+
+def _es_comparacion(antes: str, despues: str) -> bool:
+    a, b = _normal(antes.split()[0]) if antes.split() else "", _normal(despues.split()[0]) if despues.split() else ""
+    return a == "antes" and b in ("después", "despues", "ahora")
+
+
+def _cortina(img: Image.Image, previo: Image.Image, t: float, texto_antes: str, texto_despues: str) -> None:
+    """Antes y después: una cortina con manija barre la pantalla y revela la escena nueva. Si una escena empieza
+    con «Antes» y la siguiente con «Después» (o «Ahora»), la cortina se frena en el medio para comparar."""
+    ancho, alto = img.size
+    comparar = _es_comparacion(texto_antes, texto_despues)
+    if comparar:
+        if t < 0.6:
+            pos = 0.5 * ease(t / 0.6)
+        elif t < 1.8:
+            pos = 0.5
+        else:
+            pos = 0.5 + 0.5 * ease((t - 1.8) / 0.6)
+    else:
+        pos = ease(t / 0.7)
+    if pos >= 0.999:
+        return
+    x = int(ancho * pos)
+    img.paste(previo.crop((x, 0, ancho, alto)), (x, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle((x - 3, 0, x + 3, alto), fill=(255, 255, 255, 240))
+    cy, r = alto // 2, 52
+    d.ellipse((x - r, cy - r, x + r, cy + r), fill=(255, 255, 255, 250))
+    for signo in (-1, 1):  # flechitas de la manija
+        d.polygon([(x + signo * 14, cy - 16), (x + signo * 34, cy), (x + signo * 14, cy + 16)], fill=(40, 40, 40, 255))
+    if comparar:
+        for etiqueta, lado in (("ANTES", 1), ("DESPUÉS", -1)):
+            sprite = _pastilla(etiqueta, 40, "#ffffff", "#202020")
+            ex = x + 30 if lado == 1 else x - 30 - sprite.width
+            if (lado == 1 and ex + sprite.width < ancho) or (lado == -1 and ex > 0):
+                _pegar(img, sprite, ex, int(alto * 0.12))
 
 
 def _guardar_portada(esc: Escena, lienzo: "Lienzo", destino: Path, ancho: int, alto: int) -> None:

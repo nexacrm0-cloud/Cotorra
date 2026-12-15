@@ -1,5 +1,5 @@
 {% extends "negocio/base_negocio.html" %}
-{% from "macros.html" import ic %}
+{% from "macros.html" import ic, selector_estilo %}
 {% macro campo(clave, etiqueta, ayuda='', tipo='text') -%}
 <div class="campo"><label for="{{ clave }}">{{ etiqueta }} {% if ayuda %}<span class="ayuda">{{ ayuda }}</span>{% endif %}</label>
   {% if clave in enmascarados %}
@@ -48,13 +48,10 @@
       <span><strong>Publicar de verdad</strong><span class="suave chico">Apagado = modo prueba: se generan los videos pero no se publica ni se gasta nada.</span></span></label>
     <label class="interruptor"><input type="checkbox" name="COTORRA_SUBTITULOS" {{ 'checked' if cfg.subtitulos }}>
       <span><strong>Subtítulos en los videos</strong><span class="suave chico">Sincronizados con la voz en off. La mayoría mira sin sonido: recomendado.</span></span></label>
+    {{ selector_estilo('COTORRA_ESTILO_VIDEO', estilos, cfg.estilo_video, 'Estilo visual por defecto',
+                       ('auto', 'Automático', 'Cotorra elige según el contenido y aprende cuál rinde más')) }}
     <div class="fila">
       {{ campo('COTORRA_CADA_MINUTOS', 'Minutos entre ciclos automáticos', '', 'number') }}
-      <div class="campo"><label for="COTORRA_ESTILO_VIDEO">Estilo visual por defecto</label>
-        <select id="COTORRA_ESTILO_VIDEO" name="COTORRA_ESTILO_VIDEO">
-          <option value="auto" {{ 'selected' if cfg.estilo_video == 'auto' }}>Automático: Cotorra elige y aprende cuál rinde más</option>
-          {% for clave, desc in estilos.items() %}<option value="{{ clave }}" {{ 'selected' if clave == cfg.estilo_video }}>{{ desc }}</option>{% endfor %}
-        </select></div>
       <div class="campo"><label for="COTORRA_MUSICA">Música de fondo</label>
         <select id="COTORRA_MUSICA" name="COTORRA_MUSICA">
           <option value="auto" {{ 'selected' if cfg.musica not in musicas and cfg.musica != 'ninguna' }}>Automática: Cotorra elige un género distinto según cada video</option>

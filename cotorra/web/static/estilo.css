@@ -618,3 +618,33 @@ td.acciones-fila form { display: inline; }
   .agenda li > :last-child { grid-column: 2; justify-self: start; }
   .pila { width: 100%; }
 }
+
+/* ---------- selector de estilo visual (con imagen de muestra) ---------- */
+.selector-estilo .rotulo { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.selector-estilo summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 10px 12px;
+  background: var(--capa-2); border: 1px solid var(--linea); border-radius: var(--radio-chico); cursor: pointer;
+  transition: border-color .2s; }
+.selector-estilo summary::-webkit-details-marker { display: none; }
+.selector-estilo summary:hover { border-color: #3a4135; }
+.selector-estilo .vista-chica { flex: 0 0 auto; width: 45px; height: 80px; border-radius: 8px; overflow: hidden;
+  background: var(--capa-3); display: grid; place-items: center; color: var(--loro); }
+.selector-estilo .vista-chica img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.selector-estilo .nombre-estilo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.selector-estilo .nombre-estilo strong { font-weight: 600; }
+.selector-estilo details[open] summary .boton { visibility: hidden; }
+.grilla-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px;
+  margin-top: 12px; max-height: 560px; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+.estilo-op { position: relative; margin: 0; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+  font-weight: 400; }
+.estilo-op input { position: absolute; opacity: 0; inset: 0; }
+.estilo-op .vista { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 10px;
+  border: 2px solid transparent; outline: 1px solid var(--linea); background: var(--capa-3); object-fit: cover;
+  transition: border-color .2s, transform .25s var(--salida); }
+.estilo-op .sin-imagen { display: grid; place-items: center; color: var(--loro); }
+.estilo-op .sin-imagen .ic { width: 34px; height: 34px; }
+.estilo-op strong { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--texto-2); }
+.estilo-op:hover .vista { transform: translateY(-2px); }
+.estilo-op input:checked ~ .vista { border-color: var(--loro); }
+.estilo-op input:checked ~ strong { color: var(--texto); }
+.estilo-op input:focus-visible ~ .vista { outline: 2px solid var(--loro); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .estilo-op .vista { transition: none; } .estilo-op:hover .vista { transform: none; } }

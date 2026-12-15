@@ -91,6 +91,8 @@ Qué hace que estos videos funcionen y tenés que aplicar siempre:
 - Precios, descuentos, talles y stock: solo los del catálogo, nunca inventados. Si un dato no está, no lo digas.
   El link de compra no es clickeable en el texto: usá "link en la bio" o "escribinos por DM".
 - Escribí como habla el público del negocio (español de su país; voseo si es Argentina o Uruguay).
+- Sin lenguaje inclusivo escrito (nada de «much@s», «todxs» ni «chicos/as»): la voz en off lo lee letra por
+  letra. Usá formas que se digan bien en voz alta, como «muchos», «todos» o «la gente».
 - Variá formatos y pilares; no repitas temas ya publicados o en cola."""
 
 
@@ -266,12 +268,19 @@ def _pedido_estilo(elegir: bool) -> str:
     return f"""Elegí el "estilo" visual de cada video de esta lista:
 {lista}
 Elegilo por lo que pide el contenido:
-- descubrimiento (energía y ritmo): pop, kinetico, neon, bloques, glitch (público joven), noticia (datos y novedades)
-  y los 3D, que frenan el scroll: texto3d, profundidad, cubo3d
-- confianza (cercanía y proceso): pizarra (menús, tips), polaroid (detrás de escena), editorial, retro, isometrico (procesos y pasos), foto
-  (si hay fotos del negocio), terminal (rubros tecnológicos)
+- descubrimiento (energía y ritmo): pop, kinetico, neon, bloques, glitch (público joven), noticia (datos y novedades),
+  recorte (collage llamativo, público joven o creativo), cine (títulos de película, se ve premium; ideal con
+  fotos del negocio), pixel (8 bits: público joven, gamer), vaporwave (moda, música, nostalgia),
+  bauhaus (estudios, diseño, arquitectura) y los 3D, que frenan el scroll: texto3d, profundidad, cubo3d
+- confianza (cercanía y proceso): pizarra (menús, tips), acuarela (té, flores, bienestar, artesanal),
+  artnouveau (cafés, estética, deco, regalos), garabato (tips y explicaciones, con círculos y flechas a mano),
+  polaroid (detrás de escena), editorial, retro, isometrico (procesos y pasos), foto (si hay fotos del negocio),
+  terminal (rubros tecnológicos)
 - conversión (claridad y oferta): chat (preguntas frecuentes, invitar a escribir por DM), claro, vidrio, cartas3d, oscuro,
-  lujo (productos o servicios premium)
+  lujo (productos o servicios premium), dato (cuando el texto tiene cifras: «70%», «$15.000», «3 de cada 4»; escribí
+  la cifra con números y, si hay porcentaje, ponelo pegado: «70%»), antesdespues (transformaciones: peluquería,
+  estética, reformas, limpieza; poné una escena que empiece con «Antes» y la siguiente con «Después», idealmente cada
+  una con su foto: la cortina se frena en el medio para comparar)
 Respetá la identidad del rubro. Si "rendimiento_por_estilo" muestra que un estilo rinde
 claramente más en esta cuenta, usalo más; igual probá de vez en cuando uno distinto para seguir aprendiendo."""
 

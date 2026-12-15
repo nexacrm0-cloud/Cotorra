@@ -1,5 +1,5 @@
 {% extends "negocio/base_negocio.html" %}
-{% from "macros.html" import kpi, tipo_trabajo, ic, miniatura %}
+{% from "macros.html" import kpi, tipo_trabajo, ic, miniatura, selector_estilo %}
 {% block seccion %}
 {% if not estrategia %}
   <div class="bloque vacio">
@@ -92,8 +92,8 @@
           <div class="campo"><label for="formato">Formato</label>
             <select id="formato" name="formato"><option value="video">Video (Reel / TikTok)</option><option value="carrusel">Carrusel</option><option value="historia">Historia de Instagram</option></select></div>
         </div>
-        <div class="campo"><label for="estilo">Estilo visual</label>
-          <select id="estilo" name="estilo"><option value="auto" {{ 'selected' if cfg.estilo_video == 'auto' }}>Automático (según el contenido)</option>{% for clave, desc in estilos.items() %}<option value="{{ clave }}" {{ 'selected' if clave == cfg.estilo_video }}>{{ desc }}</option>{% endfor %}</select></div>
+        {{ selector_estilo('estilo', estilos, cfg.estilo_video, 'Estilo visual',
+                           ('auto', 'Automático', 'Cotorra elige el que mejor va con cada contenido')) }}
         <div class="campo"><label for="tema">Tema <span class="ayuda">(opcional: si lo dejás vacío, Cotorra elige según tu estrategia)</span></label>
           <input id="tema" type="text" name="tema"></div>
         <button class="boton">{{ ic('crear') }} Crear</button>

@@ -1,5 +1,5 @@
 {% extends "negocio/base_negocio.html" %}
-{% from "macros.html" import ic %}
+{% from "macros.html" import ic, selector_estilo %}
 {% block seccion %}
 <div class="cabecera">
   <div><h1>Productos</h1>
@@ -53,10 +53,8 @@
       </select></div>
     <div class="campo"><label for="cantidad">Cantidad de videos</label>
       <select id="cantidad" name="cantidad"><option>1</option><option>2</option><option>3</option></select></div>
-    <div class="campo"><label for="estilo">Estilo</label>
-      <select id="estilo" name="estilo"><option value="">El de Ajustes</option>
-        {% for clave, desc in estilos.items() %}<option value="{{ clave }}">{{ desc.split(':')[0] }}</option>{% endfor %}</select></div>
   </div>
+  {{ selector_estilo('estilo', estilos, '', 'Estilo', ('', 'El de Ajustes', 'Usa el estilo visual elegido en Ajustes')) }}
   <div class="campo"><label for="tema">Enfoque <span class="ayuda">(opcional: "lanzamiento", "ofertas de la semana", "cómo combinarlas"…)</span></label>
     <input id="tema" type="text" name="tema"></div>
   <button class="boton">{{ ic('crear') }} Crear</button>

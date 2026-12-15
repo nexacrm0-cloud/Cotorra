@@ -189,3 +189,23 @@ def texto_de_guiones(guiones: list) -> str:
             partes += [e["texto_pantalla"] + ".", e["narracion"]]
         partes += [datos["texto_instagram"], datos["texto_tiktok"]]
     return "\n".join(partes)
+
+
+# Lenguaje inclusivo escrito (much@s, todxs, chicos/as): la voz lo lee literal («much arroba s»). Para narrar se
+# pasa a la forma que se dice en voz alta. Los @usuario y los emails no se tocan.
+_INCLUSIVO = [
+    (re.compile(r"(?<=[a-záéíóúñ])@s(?![\w@])", re.I), "os"),
+    (re.compile(r"(?<=[a-záéíóúñ])@(?![\w@]|\.\w)", re.I), "o"),
+    (re.compile(r"\b([a-záéíóúñ]+)xs\b", re.I), r"\1os"),
+    (re.compile(r"\blxs\b", re.I), "los"),
+    (re.compile(r"\b([a-záéíóúñ]+os)/as\b", re.I), r"\1"),
+    (re.compile(r"\b([a-záéíóúñ]+o)/a\b", re.I), r"\1"),
+]
+
+
+def para_voz(texto: str) -> str:
+    """Texto listo para la voz en off: sin formas de lenguaje inclusivo que el narrador lee letra por letra."""
+    for patron, reemplazo in _INCLUSIVO:
+        texto = patron.sub(reemplazo, texto)
+    return texto
+

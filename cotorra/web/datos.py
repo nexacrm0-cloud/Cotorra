@@ -190,15 +190,15 @@ def es_duenio(slug: str, id_usuario: int) -> bool:
     return bool(filas("SELECT 1 FROM negocios WHERE slug = ? AND usuario_id = ?", (slug, id_usuario)))
 
 
-def puede_ver(slug: str, id_usuario: int, instalacion_privada: bool) -> bool:
-    """En una instalación privada todo el equipo ve todos los negocios; con registro abierto, cada uno los suyos."""
-    if instalacion_privada:
+def puede_ver(slug: str, id_usuario: int, ver_todo: bool) -> bool:
+    """El admin ve todos los negocios; cada usuario común, solo los suyos."""
+    if ver_todo:
         return bool(filas("SELECT 1 FROM negocios WHERE slug = ?", (slug,)))
     return es_duenio(slug, id_usuario)
 
 
-def negocios_visibles(id_usuario: int, instalacion_privada: bool) -> list[str]:
-    if instalacion_privada:
+def negocios_visibles(id_usuario: int, ver_todo: bool) -> list[str]:
+    if ver_todo:
         return [f["slug"] for f in filas("SELECT slug FROM negocios ORDER BY creado_en")]
     return negocios_de(id_usuario)
 

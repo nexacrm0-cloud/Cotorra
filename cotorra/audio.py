@@ -224,6 +224,8 @@ def narrar(texto: str, destino: Path, voz: str) -> Narracion | None:
     Ojo: edge-tts envía el texto al servicio de voz online de Microsoft."""
     if not texto.strip() or not voz_disponible():
         return None
+    from .idioma import para_voz
+    texto = para_voz(texto)
     if elevenlabs_listo():
         try:
             return _narrar_elevenlabs(texto, destino)

@@ -60,5 +60,20 @@
   <footer class="pie-legal">
     <a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/eliminar-datos">Eliminar datos</a>
   </footer>
+  <script>
+  // Selector de estilo: al elegir uno, se actualiza el resumen (imagen, nombre y descripción) y se cierra la grilla.
+  document.querySelectorAll("[data-estilos]").forEach((caja) => {
+    caja.addEventListener("change", (ev) => {
+      const op = ev.target.closest(".estilo-op");
+      if (!op) return;
+      const img = op.querySelector("img.vista");
+      caja.querySelector(".vista-chica").innerHTML = img ? `<img alt="" src="${img.getAttribute("src")}">`
+        : op.querySelector(".vista").innerHTML;
+      caja.querySelector("[data-nombre]").textContent = op.querySelector("strong").textContent;
+      caja.querySelector("[data-desc]").textContent = op.dataset.desc || "";
+      caja.querySelector("details").open = false;
+    });
+  });
+  </script>
 </body>
 </html>

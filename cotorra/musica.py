@@ -133,6 +133,11 @@ POR_ESTILO = {
     "glitch": ["trap", "synthwave", "chiptune"], "texto3d": ["cinematico", "trap", "house"],
     "cartas3d": ["pop", "tropical", "funk"], "cubo3d": ["house", "synthwave", "trap"],
     "profundidad": ["cinematico", "synthwave", "lofi"], "isometrico": ["corporativo", "chiptune", "tropical"],
+    "recorte": ["funk", "pop", "chiptune", "tropical"], "dato": ["corporativo", "cinematico", "synthwave"],
+    "antesdespues": ["pop", "house", "tropical"], "cine": ["cinematico", "house", "synthwave", "lofi"],
+    "artnouveau": ["bossa", "piano", "acustico"], "bauhaus": ["corporativo", "house", "funk"],
+    "pixel": ["chiptune", "synthwave", "funk"], "acuarela": ["piano", "acustico", "lofi"],
+    "vaporwave": ["synthwave", "lofi", "funk"], "garabato": ["acustico", "lofi", "pop"],
 }
 POR_ETAPA = {"descubrimiento": {"alta", "media"}, "confianza": {"baja", "media"}, "conversion": {"media", "alta"}}
 

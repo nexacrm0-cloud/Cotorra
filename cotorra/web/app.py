@@ -83,7 +83,7 @@ def _usuario(request: Request) -> dict:
 def _negocio(request: Request, slug: str) -> dict:
     """Verifica que el negocio sea del usuario y lo activa en el contexto de esta solicitud."""
     u = _usuario(request)
-    if not datos.puede_ver(slug, u["id"], not registro_abierto()):
+    if not datos.puede_ver(slug, u["id"], u.get("rol") == "admin"):
         raise HTTPException(404, "Negocio no encontrado")
     config.activar(slug)
     for carpeta in ("pendiente", "publicado", "error", "descartado"):
@@ -228,7 +228,7 @@ def salir(request: Request):
 def panel(request: Request):
     u = _usuario(request)
     lista = []
-    for slug in datos.negocios_visibles(u["id"], not registro_abierto()):
+    for slug in datos.negocios_visibles(u["id"], u.get("rol") == "admin"):
         try:
             r = negocios.resumen(slug)
         except FileNotFoundError:

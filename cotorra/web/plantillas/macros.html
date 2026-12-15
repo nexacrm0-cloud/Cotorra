@@ -41,3 +41,39 @@
 {{ f[8:10] }}/{{ f[5:7] }} · {{ f[11:16] }}
 {%- endif -%}
 {%- endmacro %}
+
+{# Elegir estilo visual viendo cómo queda: muestra el elegido y, al tocar «Cambiar», la grilla con la imagen de cada
+   estilo. Son radios comunes: el formulario manda el valor igual que el select de antes.
+   extra = (valor, título, descripción) para una opción sin imagen, como «Automático». #}
+{% macro selector_estilo(campo, estilos, actual, rotulo='Estilo visual', extra=none) -%}
+{% set elegido = actual if actual in estilos else (extra[0] if extra else (estilos|list)[0]) %}
+<div class="campo selector-estilo" data-estilos>
+  <span class="rotulo" id="rotulo-{{ campo }}">{{ rotulo }}</span>
+  <details>
+    <summary aria-describedby="rotulo-{{ campo }}">
+      <span class="vista-chica">{% if elegido in estilos %}<img alt="" src="/static/estilos/{{ elegido }}.jpg">{% else %}{{ ic('rayo') }}{% endif %}</span>
+      <span class="nombre-estilo">
+        <strong data-nombre>{{ estilos[elegido].split(':')[0] if elegido in estilos else extra[1] }}</strong>
+        <span class="suave chico" data-desc>{{ (estilos[elegido].split(':', 1)[1] if elegido in estilos else extra[2])|trim }}</span>
+      </span>
+      <span class="boton secundario chico">Cambiar</span>
+    </summary>
+    <div class="grilla-estilos" role="radiogroup" aria-labelledby="rotulo-{{ campo }}">
+      {% if extra %}
+      <label class="estilo-op" data-desc="{{ extra[2] }}">
+        <input type="radio" name="{{ campo }}" value="{{ extra[0] }}" {{ 'checked' if elegido == extra[0] }}>
+        <span class="vista sin-imagen">{{ ic('rayo') }}</span>
+        <strong>{{ extra[1] }}</strong>
+      </label>
+      {% endif %}
+      {% for clave, desc in estilos.items() %}
+      <label class="estilo-op" data-desc="{{ desc.split(':', 1)[1]|trim if ':' in desc else '' }}">
+        <input type="radio" name="{{ campo }}" value="{{ clave }}" {{ 'checked' if clave == elegido }}>
+        <img class="vista" loading="lazy" alt="" src="/static/estilos/{{ clave }}.jpg" width="180" height="320">
+        <strong>{{ desc.split(':')[0] }}</strong>
+      </label>
+      {% endfor %}
+    </div>
+  </details>
+</div>
+{%- endmacro %}
