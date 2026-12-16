@@ -1,0 +1,25 @@
+{
+ "tipo": "carrusel",
+ "plataformas": [
+  "instagram",
+  "tiktok"
+ ],
+ "fecha": "2026-12-03T19:00",
+ "etapa": "confianza",
+ "texto_instagram": "¿Querés saber cómo nace el aroma de tu café? Te mostramos paso a paso el proceso artesanal. Compartilo con tu amigo cafetero y guardá este post. #caféespecialidad #palermo #barista #tostado #café",
+ "texto_tiktok": "Así nace el aroma de tu café\n#caféespecialidad #palermo #barista #tostado #café",
+ "generado_por_ia": true,
+ "aprobado": false,
+ "avisos": [],
+ "correcciones": [
+  "dato del negocio que no está en la ficha: Escena tipo \"gancho\": \"Cada martes nuestro equipo transforma los granos verdes en la magia que probás.\"",
+  "dato del negocio que no está en la ficha: Escena tipo \"desarrollo\": \"Seleccionamos granos de origen único\"",
+  "dato del negocio que no está en la ficha: Escena tipo \"desarrollo\": \"Los tostamos a 200°C por 12 minutos\"",
+  "dato del negocio que no está en la ficha: Escena tipo \"desarrollo\": \"Enfriamos y empaquetamos al instante\"",
+  "dato del negocio que no está en la ficha: Escena tipo \"desarrollo\": \"Controlamos temperatura y tiempo para resaltar notas frutales y chocolateadas\" (implícito en la afirmación anterior de 200 °C y 12 min) sin respaldo en la ficha.",
+  "dato del negocio que no está en la ficha: \"En Café Tostado transformamos los granos verdes en la magia que probás.\"",
+  "dato del negocio que no está en la ficha: \"Controlamos el tostado con precisión\" y \"El tostado se hace en máquinas que permiten controlar la temperatura para obtener el punto exacto de sabor.\"",
+  "dato del negocio que no está en la ficha: \"Una vez tostado, el café se enfría rápidamente y se empaqueta para preservar su frescura.\"",
+  "dato del negocio que no está en la ficha: \"escribinos GRANO por DM para probar el lote recién tostado.\""
+ ]
+}

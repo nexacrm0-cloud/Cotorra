@@ -1,0 +1,67 @@
+{
+ "guion": {
+  "titulo": "Así nace el aroma de tu café",
+  "pilar": "Detrás del tostado",
+  "etapa": "confianza",
+  "formato": "pasos",
+  "por_que_funciona": "Mostrar el proceso artesanal del tostado crea transparencia y genera confianza. Cada paso visualiza la calidad del producto, invita a la comunidad a comentar y a guardar el post para futuras compras.",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿Sabés cómo nace el aroma de tu café?",
+    "destacado": [
+     "aroma"
+    ],
+    "narracion": "El café de especialidad empieza su viaje en la finca, y su aroma se forma paso a paso.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Granos de alta calidad",
+    "destacado": [
+     "calidad"
+    ],
+    "narracion": "Los granos de café de especialidad suelen venir de regiones con altitud y clima ideales para desarrollar sabores complejos.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "El tostado define el sabor",
+    "destacado": [
+     "tostado"
+    ],
+    "narracion": "El tostado se realiza con máquinas que alcanzan temperaturas específicas para extraer los sabores del grano.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Enfriado y empaquetado para conservar aroma",
+    "destacado": [
+     "frescura"
+    ],
+    "narracion": "Después del tostado, el café se enfría y se envasa herméticamente para mantener su aroma.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "Compartilo con tu amigo cafetero",
+    "destacado": [
+     "Compartilo"
+    ],
+    "narracion": "Guardá este post y compartilo con quien también ama el café.",
+    "medio": "",
+    "producto": ""
+   }
+  ],
+  "texto_instagram": "¿Querés saber cómo nace el aroma de tu café? Te mostramos paso a paso el proceso artesanal. Compartilo con tu amigo cafetero y guardá este post. #caféespecialidad #palermo #barista #tostado #café",
+  "texto_tiktok": "Así nace el aroma de tu café\n#caféespecialidad #palermo #barista #tostado #café",
+  "estilo": "",
+  "musica": "acustico"
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

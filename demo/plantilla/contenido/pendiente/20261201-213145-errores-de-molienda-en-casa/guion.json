@@ -1,0 +1,57 @@
+{
+ "guion": {
+  "titulo": "Errores de molienda en casa",
+  "pilar": "Errores del café en casa",
+  "etapa": "descubrimiento",
+  "formato": "errores",
+  "por_que_funciona": "El gancho con pregunta genera curiosidad y el formato de errores es fácil de compartir; el tema de molienda no se ha usado y aporta valor práctico, lo que impulsa guardados y compartidos.",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿Qué error arruina tu espresso?",
+    "destacado": [
+     "error"
+    ],
+    "narracion": "Muchos creen que solo la temperatura importa, pero la molienda es la clave.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Molienda demasiado fina",
+    "destacado": [
+     "fina"
+    ],
+    "narracion": "El café pasa lento y sale amargo.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Molienda demasiado gruesa",
+    "destacado": [
+     "gruesa"
+    ],
+    "narracion": "El agua pasa rápido y el sabor queda débil.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "¡Probá ajustar la molienda!",
+    "destacado": [
+     "ajustá"
+    ],
+    "narracion": "Experimentá y sentí la diferencia. Escribinos GRANO por DM.",
+    "medio": "",
+    "producto": ""
+   }
+  ],
+  "texto_instagram": "¿Qué error arruina tu espresso? Descubrí los 2 errores de molienda que sabotean tu taza. Guardalo para mañana y compartilo con tu amigo cafetero. #cafedeespecialidad #palermo #baristas",
+  "texto_tiktok": "¿Qué error arruina tu espresso? #cafedeespecialidad #palermo #baristas",
+  "estilo": "",
+  "musica": "pop"
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

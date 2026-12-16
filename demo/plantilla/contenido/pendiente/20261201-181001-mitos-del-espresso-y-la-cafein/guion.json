@@ -1,0 +1,67 @@
+{
+ "guion": {
+  "titulo": "Mitos del espresso y la cafeína",
+  "pilar": "Errores del café en casa",
+  "etapa": "descubrimiento",
+  "formato": "mitos",
+  "por_que_funciona": "El gancho con una pregunta que contradice la creencia popular genera curiosidad y clicks; el formato de mito es compartible y ya funcionó en reels, pero al trasladarlo a carrusel se adapta a usuarios que prefieren leer paso a paso, aumentando guardados y shares.",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿El espresso tiene más cafeína que el filtro?",
+    "destacado": [
+     "espresso"
+    ],
+    "narracion": "Muchas personas creen que el espresso es más fuerte, pero la cafeína depende del método de extracción.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "La cafeína depende de la dosis y extracción",
+    "destacado": [
+     "cafeína"
+    ],
+    "narracion": "Un espresso usa menos café y menos agua, por lo que suele contener menos cafeína que una taza de filtro.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Los granos oscuros pierden algo de cafeína",
+    "destacado": [
+     "granos oscuros"
+    ],
+    "narracion": "Los granos más tostados pierden un poco de cafeína, aunque su sabor se vuelve más intenso.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Para más energía elegí filtro con 18‑20 g",
+    "destacado": [
+     "filtro"
+    ],
+    "narracion": "Si buscás más energía, una taza grande de filtro con 18‑20 gramos de café te da más cafeína que un espresso.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "Guardá y compartí este post",
+    "destacado": [
+     "Guardá"
+    ],
+    "narracion": "Ahora sabés cuál método te da más cafeína. Guardalo para mañana y compartilo con tu amigo cafetero.",
+    "medio": "",
+    "producto": ""
+   }
+  ],
+  "texto_instagram": "¿Creés que el espresso te da más energía? Descubrí la verdad detrás de la cafeína y elegí el mejor método. Guardá este carrusel y compartilo con tu amigo cafetero. #cafedeespecialidad #palermo #baristas",
+  "texto_tiktok": "Mitos del espresso y la cafeína\n#cafedeespecialidad #palermo #baristas",
+  "estilo": "",
+  "musica": "pop"
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

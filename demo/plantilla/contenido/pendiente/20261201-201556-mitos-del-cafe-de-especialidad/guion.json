@@ -1,0 +1,67 @@
+{
+ "guion": {
+  "titulo": "Mitos del café de especialidad",
+  "pilar": "Errores del café en casa",
+  "etapa": "descubrimiento",
+  "formato": "mitos",
+  "por_que_funciona": "Los mitos generan curiosidad y son altamente compartibles. Al desmontar ideas falsas con datos claros, la audiencia se siente informada y propensa a guardar o compartir el post, aumentando alcance.",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿Creés que el café instantáneo es tan bueno como el de especialidad?",
+    "destacado": [
+     "instantáneo"
+    ],
+    "narracion": "Muchas personas piensan que el café instantáneo ofrece la misma calidad, pero es un mito.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "El café instantáneo pierde aromas al procesarse",
+    "destacado": [
+     "aromas"
+    ],
+    "narracion": "Al deshidratarlo, se evaporan los compuestos volátiles que dan sabor y aroma.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Molé el café justo antes de prepararlo",
+    "destacado": [
+     "justo antes"
+    ],
+    "narracion": "El café molido pierde aroma en minutos; molerlo al momento garantiza la mejor extracción.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "El precio no siempre indica mejor calidad",
+    "destacado": [
+     "precio"
+    ],
+    "narracion": "Un grano caro no asegura sabor; la procedencia y el tueste son clave.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "Guardalo para mañana y probá nuestro grano tostado",
+    "destacado": [
+     "Guardalo"
+    ],
+    "narracion": "Seguí a @cafe.tostado y escribinos GRANO por DM para conocer nuestros granos.",
+    "medio": "",
+    "producto": ""
+   }
+  ],
+  "texto_instagram": "¿Pensás que el café instantáneo iguala a uno de especialidad? Te contamos por qué es un mito y qué buscar en un buen grano. Guardalo para mañana y escribinos GRANO por DM. #cafedeespecialidad #palermo #baristas #café #tostado",
+  "texto_tiktok": "Mitos del café de especialidad\n#cafedeespecialidad #palermo #baristas #café #tostado",
+  "estilo": "",
+  "musica": "pop"
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

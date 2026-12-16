@@ -10,3 +10,7 @@ pruebas_modelos/
 .claude/
 *.pyc
 !cotorra/web/static/muestras/
+
+# La plantilla de la demo pública sí lleva su contenido de ejemplo
+!demo/plantilla/contenido/
+!demo/plantilla/contenido/**

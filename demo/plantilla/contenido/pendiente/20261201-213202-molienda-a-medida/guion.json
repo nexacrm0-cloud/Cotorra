@@ -1,0 +1,67 @@
+{
+ "guion": {
+  "titulo": "Molienda a medida",
+  "pilar": "Detrás del tostado",
+  "etapa": "confianza",
+  "formato": "pasos",
+  "por_que_funciona": "Mostrar la molienda adecuada según la cafetera genera confianza y ayuda al cliente a usar mejor el grano, contenido práctico que la audiencia suele guardar y volver a consultar.",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿Sabés cuál es la molienda ideal para tu cafetera?",
+    "destacado": [
+     "molienda ideal"
+    ],
+    "narracion": "Cada método necesita un tamaño de partícula distinto para extraer el mejor sabor.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Café de filtro → molienda media",
+    "destacado": [
+     "Café de filtro"
+    ],
+    "narracion": "Partículas del tamaño de azúcar granulada permiten una extracción equilibrada.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Cafetera espresso → molienda fina",
+    "destacado": [
+     "espresso"
+    ],
+    "narracion": "Necesita polvo casi como sal de mesa para crear presión y cuerpo intenso.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Cafetera prensa francesa → molienda gruesa",
+    "destacado": [
+     "prensa francesa"
+    ],
+    "narracion": "Granos del tamaño de granos de pimienta garantizan una infusión lenta sin sedimentos.",
+    "medio": "",
+    "producto": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "Probá la molienda perfecta y guardá este post",
+    "destacado": [
+     "Probá"
+    ],
+    "narracion": "Sumá la molienda correcta a tu rutina. Guardalo y compartilo. Escribinos GRANO por DM para comprar los granos.",
+    "medio": "",
+    "producto": ""
+   }
+  ],
+  "texto_instagram": "¿Sabés cuál es la molienda ideal para tu cafetera? Descubrí la guía rápida y mejorá tu taza. Guardá este post, compartilo y escribinos GRANO por DM para conseguir los granos perfectos. #cafedeespecialidad #palermo #baristas",
+  "texto_tiktok": "Molienda a medida\n#cafedeespecialidad #palermo #baristas #café #tostado",
+  "estilo": "",
+  "musica": ""
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

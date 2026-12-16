@@ -106,7 +106,9 @@ def permitir_ip(ip: str, ahora: float | None = None) -> bool:
 
 def _fechas_futuras(carpeta: Path) -> None:
     """Las piezas en cola quedan programadas para los próximos días (la plantilla tiene fechas viejas)."""
-    piezas = sorted(p for p in (carpeta / "contenido" / "pendiente").iterdir() if (p / "post.json").is_file())
+    pendiente = carpeta / "contenido" / "pendiente"
+    pendiente.mkdir(parents=True, exist_ok=True)
+    piezas = sorted(p for p in pendiente.iterdir() if (p / "post.json").is_file())
     for i, pieza in enumerate(piezas):
         ruta = pieza / "post.json"
         meta = json.loads(ruta.read_text(encoding="utf-8"))

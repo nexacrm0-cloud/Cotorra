@@ -1,0 +1,51 @@
+{
+ "guion": {
+  "titulo": "Qué grano elegir según tu cafetera",
+  "pilar": "Granos para casa",
+  "etapa": "conversion",
+  "formato": "tips",
+  "por_que_funciona": "Pregunta frecuente en el local",
+  "escenas": [
+   {
+    "tipo": "gancho",
+    "texto_pantalla": "¿Qué grano va con tu cafetera?",
+    "destacado": [
+     "cafetera"
+    ],
+    "narracion": "",
+    "medio": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Italiana: tueste medio y molienda fina",
+    "destacado": [
+     "Italiana"
+    ],
+    "narracion": "",
+    "medio": ""
+   },
+   {
+    "tipo": "desarrollo",
+    "texto_pantalla": "Prensa francesa: molienda gruesa",
+    "destacado": [
+     "gruesa"
+    ],
+    "narracion": "",
+    "medio": ""
+   },
+   {
+    "tipo": "cierre",
+    "texto_pantalla": "Escribinos GRANO y te asesoramos",
+    "destacado": [
+     "GRANO"
+    ],
+    "narracion": "",
+    "medio": ""
+   }
+  ],
+  "texto_instagram": "",
+  "texto_tiktok": ""
+ },
+ "formato": "carrusel",
+ "estilo": "oscuro"
+}

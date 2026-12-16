@@ -1,0 +1,18 @@
+{
+ "tipo": "carrusel",
+ "plataformas": [
+  "instagram",
+  "tiktok"
+ ],
+ "fecha": "2026-12-03T08:30",
+ "etapa": "descubrimiento",
+ "texto_instagram": "¿Pensás que el café instantáneo iguala a uno de especialidad? Te contamos por qué es un mito y qué buscar en un buen grano. Guardalo para mañana y escribinos GRANO por DM. #cafedeespecialidad #palermo #baristas #café #tostado",
+ "texto_tiktok": "Mitos del café de especialidad\n#cafedeespecialidad #palermo #baristas #café #tostado",
+ "generado_por_ia": true,
+ "aprobado": false,
+ "avisos": [],
+ "correcciones": [
+  "dato del rubro incorrecto: «los granos pierden su frescura en minutos» (es el café molido) — corregido a mano",
+  "dato del negocio que no está en la ficha: «recibir los mejores granos en casa» (promete envíos) — corregido a mano"
+ ]
+}
