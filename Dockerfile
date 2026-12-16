@@ -33,6 +33,8 @@ RUN pip install -r requirements.txt
 
 COPY cotorra ./cotorra
 COPY scripts ./scripts
+# Demo pública (COTORRA_DEMO=1): el negocio de ejemplo que se copia a cada visitante.
+COPY demo ./demo
 COPY negocio.env.example .env.example ./
 
 RUN useradd --uid 1000 --create-home cotorra \

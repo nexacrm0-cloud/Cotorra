@@ -1,0 +1,145 @@
+{
+ "motivo": "estrategia inicial (demo)",
+ "estrategia": {
+  "diagnostico": "El cuello de botella es el alcance: con 300 vistas por video (17% de tus seguidores) todavía no hay suficiente gente nueva para vender granos. Primero 4 semanas de contenido para llegar a gente nueva, sin dejar de mostrar los granos para ir generando confianza.",
+  "objetivo_principal": "alcance",
+  "resumen_negocio": "Cafetería de especialidad con tostado propio y venta de granos.",
+  "publico_objetivo": "Amantes del café de 25 a 45 años en CABA que quieren tomar mejor café en casa.",
+  "propuesta_de_valor": "Café tostado en el local esta semana, explicado sin snobismo.",
+  "tono": "Cercano, con humor, voseo.",
+  "mezcla": [
+   {
+    "etapa": "descubrimiento",
+    "porcentaje": 60,
+    "para_que": "Llegar a gente que todavía no te conoce"
+   },
+   {
+    "etapa": "confianza",
+    "porcentaje": 25,
+    "para_que": "Mostrar el tostado y el proceso"
+   },
+   {
+    "etapa": "conversion",
+    "porcentaje": 15,
+    "para_que": "Vender granos y suscripciones"
+   }
+  ],
+  "pilares": [
+   {
+    "nombre": "Errores del café en casa",
+    "etapa": "descubrimiento",
+    "objetivo": "Atraer con contenido compartible",
+    "ideas_ejemplo": [
+     "3 errores que arruinan tu café",
+     "Mitos del café",
+     "Cómo guardar el café"
+    ]
+   },
+   {
+    "nombre": "Detrás del tostado",
+    "etapa": "confianza",
+    "objetivo": "Generar confianza",
+    "ideas_ejemplo": [
+     "Así tostamos los martes",
+     "De dónde viene este grano",
+     "Qué es un café de especialidad"
+    ]
+   },
+   {
+    "nombre": "Granos para casa",
+    "etapa": "conversion",
+    "objetivo": "Vender granos",
+    "ideas_ejemplo": [
+     "Qué grano elegir según tu cafetera",
+     "Suscripción mensual",
+     "Combo de regalo"
+    ]
+   }
+  ],
+  "formatos_recomendados": [
+   "errores",
+   "mitos",
+   "tips"
+  ],
+  "llamados_a_la_accion": [
+   "Guardalo para mañana",
+   "Compartilo con tu amigo cafetero",
+   "Escribinos GRANO por DM"
+  ],
+  "kpis": [
+   {
+    "metrica": "vistas_promedio",
+    "meta": "+50% (450)",
+    "por_que": "Medir si llegamos a gente nueva"
+   },
+   {
+    "metrica": "tasa_compartidos",
+    "meta": "≥ 2%",
+    "por_que": "El contenido compartible empuja el alcance"
+   },
+   {
+    "metrica": "seguidores_nuevos_semana",
+    "meta": "≥ 60",
+    "por_que": "Crecimiento de la audiencia"
+   }
+  ],
+  "plan_4_semanas": [
+   {
+    "semana": 1,
+    "foco": "Serie 'Errores del café en casa'",
+    "acciones": [
+     "3 videos de errores",
+     "1 detrás del tostado"
+    ]
+   },
+   {
+    "semana": 2,
+    "foco": "Mitos y opiniones con postura",
+    "acciones": [
+     "2 mitos",
+     "1 opinión polémica suave"
+    ]
+   },
+   {
+    "semana": 3,
+    "foco": "Duplicar lo que más se compartió",
+    "acciones": [
+     "Parte 2 del mejor video"
+    ]
+   },
+   {
+    "semana": 4,
+    "foco": "Primer empujón de venta",
+    "acciones": [
+     "Video 'qué grano elegir'",
+     "CTA GRANO por DM"
+    ]
+   }
+  ],
+  "palabras_si": [
+   "tostado",
+   "grano",
+   "rico"
+  ],
+  "palabras_no": [
+   "barato",
+   "premium"
+  ],
+  "hashtags": [
+   "#cafedeespecialidad",
+   "#palermo",
+   "#baristas"
+  ],
+  "paleta": {
+   "fondo": "#1B1410",
+   "fondo_2": "#3A2418",
+   "texto": "#FFF4E6",
+   "acento": "#F2A65A"
+  },
+  "videos_por_semana": 4,
+  "horarios_sugeridos": [
+   "08:30",
+   "19:00"
+  ]
+ }
+}

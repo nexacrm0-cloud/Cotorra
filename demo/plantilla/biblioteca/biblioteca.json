@@ -1,0 +1,32 @@
+[
+ {
+  "archivo": "foto-4e399503a9.jpg",
+  "tipo": "foto",
+  "descripcion": "Montón de granos de café tostados con una máquina de fondo.",
+  "duracion": null,
+  "nombre_original": "libre-openverse-rawpixel.jpg",
+  "subido_en": "2026-12-02T19:44:29+00:00",
+  "libre": true,
+  "busqueda": "roasted coffee beans",
+  "fuente": "openverse/rawpixel",
+  "autor": "",
+  "licencia": "CC0",
+  "pagina": "https://www.rawpixel.com/image/6042176/photo-image-background-public-domain-coffee",
+  "origen_url": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw0NzczMzQyODU2Mi1pbWFnZS1reWJlZXB4aS5qcGc.jpg"
+ },
+ {
+  "archivo": "foto-f027758942.jpg",
+  "tipo": "foto",
+  "descripcion": "Varios planos de tazas de vidrio con café oscuro sobre una mesa metálica.",
+  "duracion": null,
+  "nombre_original": "libre-openverse-stocksnap.jpg",
+  "subido_en": "2026-12-02T19:44:54+00:00",
+  "libre": true,
+  "busqueda": "espresso cup on table",
+  "fuente": "openverse/stocksnap",
+  "autor": "FOCA Stock",
+  "licencia": "CC0",
+  "pagina": "https://stocksnap.io/photo/coffee-cup-RKA3ANO3KM",
+  "origen_url": "https://cdn.stocksnap.io/img-thumbs/960w/RKA3ANO3KM.jpg"
+ }
+]

@@ -648,3 +648,8 @@ td.acciones-fila form { display: inline; }
 .estilo-op input:checked ~ strong { color: var(--texto); }
 .estilo-op input:focus-visible ~ .vista { outline: 2px solid var(--loro); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .estilo-op .vista { transition: none; } .estilo-op:hover .vista { transform: none; } }
+
+/* Demo pública (COTORRA_DEMO=1) */
+.banda-demo { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+  margin: 12px auto 0; max-width: 1180px; padding: 12px 16px; border-radius: 12px; line-height: 1.5;
+  background: rgba(242, 92, 42, .10); border: 1px solid rgba(242, 92, 42, .45); }

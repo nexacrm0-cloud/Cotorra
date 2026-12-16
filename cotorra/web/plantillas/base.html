@@ -56,6 +56,14 @@
       {% endif %}
     </nav>
   </header>
+  {% if demo %}
+  <div class="banda-demo" role="note">
+    <span><strong>Demo de 7 días</strong>{% if demo.vence %} · vence el {{ demo.vence[8:10] }}/{{ demo.vence[5:7] }}{% endif %}
+      · «Café Tostado» es un negocio de ejemplo. Mirá la estrategia, aprobá contenido y probá <strong>Crear</strong>:
+      nada se publica ni gasta.</span>
+    <a class="boton chico" href="{{ demo.contacto }}" target="_blank" rel="noopener noreferrer">Quiero Cotorra para mi negocio</a>
+  </div>
+  {% endif %}
   {% block cuerpo %}{% endblock %}
   <footer class="pie-legal">
     <a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/eliminar-datos">Eliminar datos</a>

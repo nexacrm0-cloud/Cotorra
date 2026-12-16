@@ -13,9 +13,10 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from .. import (__version__, analitica, audio, biblioteca, config, contenido, correo, creativo, db, hosting, musica, negocios,
+from .. import (__version__, analitica, audio, biblioteca, config, contenido, correo, creativo, db, demo, hosting, musica, negocios,
                oauth, productos, promocion, video)
 from ..config import CARPETA_NEGOCIOS, CONFIG, RAIZ
 from ..secretos import clave_app, guardar_en_env
@@ -35,11 +36,35 @@ def registro_abierto() -> bool:
 @asynccontextmanager
 async def _vida(_: FastAPI):
     trabajador.iniciar()
+    if demo.habilitada():
+        demo.limpiar_cada_hora()
     yield
     trabajador.detener()
 
 
 app = FastAPI(title="Cotorra", lifespan=_vida, docs_url=None, redoc_url=None)
+
+
+async def _guardia_demo(request: Request, call_next):
+    """Servidor de demos (COTORRA_DEMO=1): sin cuentas propias y sin nada que gaste, publique o salga a internet."""
+    if not demo.habilitada():
+        return await call_next(request)
+    ruta = request.url.path
+    if demo.SIN_CUENTAS.match(ruta):
+        return RedirectResponse("/probar", 303)
+    if any(rx.match(ruta) for rx in demo.BLOQUEADAS_SIEMPRE) or (
+            request.method == "POST" and any(rx.match(ruta) for rx in demo.BLOQUEADAS)):
+        id_usuario = request.session.get("usuario_id")
+        if not id_usuario or demo.es_demo(datos.usuario(id_usuario)):
+            request.session["aviso"] = {"texto": demo.AVISO_BLOQUEO, "tipo": "error"}
+            partes = ruta.split("/")
+            volver = f"/n/{partes[2]}" if len(partes) > 2 and partes[1] == "n" else "/panel"
+            return RedirectResponse(volver, 303)
+    return await call_next(request)
+
+
+# Va antes de SessionMiddleware: así queda por dentro y puede leer la sesión.
+app.add_middleware(BaseHTTPMiddleware, dispatch=_guardia_demo)
 app.add_middleware(SessionMiddleware, secret_key=clave_app(), same_site="lax", max_age=60 * 60 * 24 * 14,
                    https_only=oauth.ajuste("COTORRA_HTTPS").lower() == "true")
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
@@ -96,6 +121,11 @@ def _render(request: Request, plantilla: str, **ctx):
     ctx["registro_abierto"] = registro_abierto()
     ctx["csrf"] = _csrf(request)
     ctx["aviso"] = request.session.pop("aviso", None)
+    ctx["demo"] = None
+    if demo.habilitada() and demo.es_demo(ctx.get("usuario")):
+        d = next((demo.info(s) for s in datos.negocios_de(ctx["usuario"]["id"])), None) or {}
+        ctx["demo"] = {"vence": (d.get("vence") or "")[:10],
+                       "contacto": oauth.ajuste("COTORRA_DEMO_CONTACTO") or "https://ig.me/m/obelisco.software"}
     return plantillas.TemplateResponse(request, plantilla, ctx)
 
 
@@ -109,8 +139,30 @@ def _ctx_negocio(slug: str, seccion: str) -> dict:
 
 # ------------------------------------------------------------------ públicas
 
+@app.get("/probar")
+def probar(request: Request, origen: str = ""):
+    """Link fijo de la demo pública: cada visita crea su propio negocio de ejemplo por 7 días y entra directo."""
+    if not demo.habilitada():
+        raise HTTPException(404)
+    origen = origen.strip().lower()
+    if not (1 <= len(origen) <= 30 and all(c.isalnum() or c == "-" for c in origen)):
+        origen = "web"
+    if not demo.permitir_ip(demo.ip_de(request)):
+        return _render(request, "mensaje.html", titulo="Ya abriste varias demos",
+                       texto="Probá de nuevo en un rato, o escribinos y te mostramos Cotorra.")
+    try:
+        id_usuario, slug = demo.crear(origen)
+    except demo.DemoError as e:
+        return _render(request, "mensaje.html", titulo="Demo no disponible", texto=str(e))
+    request.session.clear()
+    request.session["usuario_id"] = id_usuario
+    return RedirectResponse(f"/n/{slug}", 303)
+
+
 @app.get("/")
 def inicio(request: Request):
+    if demo.habilitada() and not request.session.get("usuario_id"):
+        return RedirectResponse("/probar", 303)
     if not datos.hay_usuarios():
         return RedirectResponse("/configuracion", 303)
     if request.session.get("usuario_id"):
@@ -300,6 +352,11 @@ def lanzar_trabajo(request: Request, slug: str, tipo: str, csrf: str = Form(""),
     elif tipo == "objetivo":
         parametros = {"objetivos": {"alcance": ["alcance"], "ventas": ["ventas"]}.get(problema, ["alcance", "ventas"]),
                       "situacion": situacion.strip()}
+    if demo.habilitada():  # en la demo, «Crear» suma una pieza de ejemplo; nada usa IA (el resto lo frena la guardia)
+        demo.simular_crear(slug)
+        _avisar(request, "Cotorra armó una pieza nueva y la dejó en Contenido para que la apruebes. "
+                         "(En la demo es de ejemplo: con tu cuenta la escribe y la arma para tu negocio.)")
+        return RedirectResponse(f"/n/{slug}/contenido", 303)
     datos.encolar(slug, tipo, **parametros)
     _avisar(request, "Listo, Cotorra está trabajando en eso. Podés seguir navegando.")
     destino = volver if volver.startswith(f"/n/{slug}") else f"/n/{slug}"

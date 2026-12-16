@@ -1,0 +1,24 @@
+# Servidor de DEMOS públicas de Cotorra (link fijo /probar), para Coolify. Instalación aparte de la Cotorra real.
+# Sin claves de IA, de redes ni de anuncios: la demo nunca crea con IA, publica ni gasta (ver cotorra/demo.py).
+# En Coolify: build pack "Docker Compose", este archivo, dominio del servicio `demo` en el puerto 8000.
+services:
+  demo:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - COTORRA_DEMO=1
+      - COTORRA_MODO_PRUEBA=true
+      - COTORRA_REGISTRO_ABIERTO=false
+      - COTORRA_DEMO_IP_HEADER=cf-connecting-ip
+      - COTORRA_DEMO_MAX_DIA=${COTORRA_DEMO_MAX_DIA:-40}
+      - COTORRA_DEMO_MAX_IP_HORA=${COTORRA_DEMO_MAX_IP_HORA:-3}
+      - COTORRA_DEMO_CONTACTO=${COTORRA_DEMO_CONTACTO:-https://ig.me/m/obelisco.software}
+      - COTORRA_URL_PUBLICA=${COTORRA_URL_PUBLICA:-}
+    volumes:
+      - demo_negocios:/app/negocios
+      - demo_datos:/app/datos   # usuarios de demo y la clave de sesión (se borran solas a los 7 días)
+volumes:
+  demo_negocios:
+  demo_datos:
