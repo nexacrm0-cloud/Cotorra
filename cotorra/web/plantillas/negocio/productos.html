@@ -36,7 +36,8 @@
         <div class="acciones">
           <a class="boton secundario chico" href="/n/{{ slug }}/productos?editar={{ p.id }}#nuevo">Editar</a>
           <button class="boton peligro chico" formaction="/n/{{ slug }}/productos/{{ p.id }}/eliminar"
-                  onclick="return confirm('¿Eliminar {{ p.nombre }} del catálogo?')">Eliminar</button>
+                  data-confirmar="¿Eliminar {{ p.nombre }} del catálogo?"
+                  onclick="return confirm(this.dataset.confirmar)">Eliminar</button>
         </div>
       </div>
     </div>

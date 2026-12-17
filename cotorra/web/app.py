@@ -4,22 +4,24 @@ Arrancar:  python -m cotorra web        → http://127.0.0.1:8000
 """
 from __future__ import annotations
 
+import math
 import secrets
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from dotenv import dotenv_values
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.sessions import SessionMiddleware
 
 from .. import (__version__, analitica, audio, biblioteca, config, contenido, correo, creativo, db, hosting, musica, negocios,
                oauth, productos, promocion, video)
 from ..config import CARPETA_NEGOCIOS, CONFIG, RAIZ
-from ..secretos import clave_app, guardar_en_env
-from . import datos, trabajador
+from ..secretos import clave_app, guardar_en_env, leer_env
+from . import datos, limites, trabajador
 
 AQUI = Path(__file__).parent
 plantillas = Jinja2Templates(directory=AQUI / "plantillas")
@@ -34,6 +36,7 @@ def registro_abierto() -> bool:
 
 @asynccontextmanager
 async def _vida(_: FastAPI):
+    avisar_codigo_configuracion()
     trabajador.iniciar()
     yield
     trabajador.detener()
@@ -57,6 +60,13 @@ async def _redirigir(_: Request, exc: Redirigir):
     return RedirectResponse(exc.url, status_code=303)
 
 
+@app.exception_handler(datos.ColaLlena)
+async def _cola_llena(request: Request, exc: datos.ColaLlena):
+    _avisar(request, f"Cotorra ya tiene {datos.MAX_PENDIENTES_POR_NEGOCIO} tareas esperando para este negocio. "
+                     "Esperá a que termine alguna y volvé a pedirlo.", "error")
+    return RedirectResponse(f"/n/{exc.negocio}", status_code=303)
+
+
 def _csrf(request: Request) -> str:
     if "csrf" not in request.session:
         request.session["csrf"] = secrets.token_urlsafe(24)
@@ -68,14 +78,26 @@ def _verificar_csrf(request: Request, token: str) -> None:
         raise HTTPException(400, "Formulario vencido. Volvé atrás y recargá la página.")
 
 
+def _ip(request: Request) -> str:
+    return request.client.host if request.client else "?"
+
+
 def _avisar(request: Request, texto: str, tipo: str = "ok") -> None:
     request.session["aviso"] = {"texto": texto, "tipo": tipo}
+
+
+def _iniciar_sesion(request: Request, u: dict) -> None:
+    request.session.clear()
+    request.session["usuario_id"] = u["id"]
+    request.session["sesion"] = u.get("sesion", 0)
 
 
 def _usuario(request: Request) -> dict:
     id_usuario = request.session.get("usuario_id")
     u = datos.usuario(id_usuario) if id_usuario else None
-    if not u:
+    # la cookie es firmada y sin estado: la generación de sesión permite cerrarla desde el servidor
+    if not u or request.session.get("sesion", 0) != u["sesion"]:
+        request.session.clear()
         raise Redirigir("/ingresar")
     return u
 
@@ -152,6 +174,33 @@ def eliminar_datos(request: Request):
     return _legal(request, "eliminar")
 
 
+ARCHIVO_TOKEN_CONFIGURACION = RAIZ / "datos" / "codigo_configuracion.txt"
+
+
+def _token_configuracion(borrar: bool = False) -> str:
+    """Código que pide el primer arranque para crear el administrador.
+
+    Sin él, quien llegara primero a una instalación recién publicada se quedaba con el rol de administrador.
+    Sale de COTORRA_CODIGO_CONFIGURACION o se genera en datos/ y se muestra en el registro del servidor.
+    """
+    if borrar:
+        ARCHIVO_TOKEN_CONFIGURACION.unlink(missing_ok=True)
+        return ""
+    valor = oauth.ajuste("COTORRA_CODIGO_CONFIGURACION")
+    if valor:
+        return valor
+    if not ARCHIVO_TOKEN_CONFIGURACION.exists():
+        ARCHIVO_TOKEN_CONFIGURACION.parent.mkdir(parents=True, exist_ok=True)
+        ARCHIVO_TOKEN_CONFIGURACION.write_text(secrets.token_urlsafe(12), encoding="utf-8")
+    return ARCHIVO_TOKEN_CONFIGURACION.read_text(encoding="utf-8").strip()
+
+
+def avisar_codigo_configuracion() -> None:
+    if not datos.hay_usuarios():
+        print(f"\n  Instalación sin administrador. Para crearlo, abrí /configuracion e ingresá este código: "
+              f"{_token_configuracion()}\n", flush=True)
+
+
 @app.get("/configuracion")
 def configuracion_form(request: Request):
     if datos.hay_usuarios():
@@ -161,18 +210,27 @@ def configuracion_form(request: Request):
 
 @app.post("/configuracion")
 def configuracion(request: Request, nombre: str = Form(""), email: str = Form(...), clave: str = Form(...),
-                  csrf: str = Form("")):
+                  codigo: str = Form(""), csrf: str = Form("")):
     """Primer arranque de una instalación: crea el administrador. Después esta ruta queda cerrada."""
     _verificar_csrf(request, csrf)
     if datos.hay_usuarios():
         raise HTTPException(404)
+    if not limites.permitido(f"configuracion:{_ip(request)}", 10, 15 * 60):
+        _avisar(request, "Demasiados intentos. Esperá 15 minutos.", "error")
+        return RedirectResponse("/configuracion", 303)
+    if not secrets.compare_digest(codigo.strip().encode(), _token_configuracion().encode()):
+        limites.registrar(f"configuracion:{_ip(request)}")
+        _avisar(request, "El código no es correcto. Está en el registro (logs) del servidor.", "error")
+        return RedirectResponse("/configuracion", 303)
     try:
-        id_usuario = datos.crear_usuario(email, nombre, clave, rol="admin")
+        id_usuario = datos.crear_usuario(email, nombre, clave, rol="admin", solo_si_no_hay=True)
+    except datos.InstalacionYaConfigurada:
+        raise HTTPException(404)
     except ValueError as e:
         _avisar(request, str(e), "error")
         return RedirectResponse("/configuracion", 303)
-    request.session.clear()
-    request.session["usuario_id"] = id_usuario
+    _token_configuracion(borrar=True)
+    _iniciar_sesion(request, datos.usuario(id_usuario))
     return RedirectResponse("/negocios/nuevo", 303)
 
 
@@ -194,8 +252,7 @@ def registro(request: Request, nombre: str = Form(""), email: str = Form(...), c
     except ValueError as e:
         _avisar(request, str(e), "error")
         return RedirectResponse("/registro", 303)
-    request.session.clear()
-    request.session["usuario_id"] = id_usuario
+    _iniciar_sesion(request, datos.usuario(id_usuario))
     return RedirectResponse("/negocios/nuevo", 303)
 
 
@@ -207,17 +264,28 @@ def ingresar_form(request: Request):
 @app.post("/ingresar")
 def ingresar(request: Request, email: str = Form(...), clave: str = Form(...), csrf: str = Form("")):
     _verificar_csrf(request, csrf)
+    email = email.strip().lower()
+    claves = (f"login:{email}", f"login-ip:{_ip(request)}")
+    if not limites.permitido(claves[0], 8, 15 * 60) or not limites.permitido(claves[1], 30, 15 * 60):
+        _avisar(request, "Demasiados intentos. Esperá 15 minutos y probá de nuevo.", "error")
+        return RedirectResponse("/ingresar", 303)
     u = datos.verificar_usuario(email, clave)
     if not u:
+        for clave_limite in claves:
+            limites.registrar(clave_limite)
         _avisar(request, "Email o contraseña incorrectos.", "error")
         return RedirectResponse("/ingresar", 303)
-    request.session.clear()
-    request.session["usuario_id"] = u["id"]
+    limites.limpiar(claves[0])
+    _iniciar_sesion(request, u)
     return RedirectResponse("/panel", 303)
 
 
-@app.get("/salir")
-def salir(request: Request):
+@app.post("/salir")
+def salir(request: Request, csrf: str = Form("")):
+    _verificar_csrf(request, csrf)
+    id_usuario = request.session.get("usuario_id")
+    if id_usuario:
+        datos.cerrar_sesiones(id_usuario)  # una copia de la cookie tampoco sirve más
     request.session.clear()
     return RedirectResponse("/", 303)
 
@@ -451,6 +519,13 @@ CAMPOS_AJUSTES = [
     "COTORRA_CADA_MINUTOS", "COTORRA_ESTILO_VIDEO", "COTORRA_MUSICA", "COTORRA_VOZ", "ELEVENLABS_VOZ",
     "YOUTUBE_PRIVACIDAD",
 ]
+# Campos numéricos del formulario: (mínimo, nombre para el aviso). Un texto ahí rompía la configuración del negocio.
+NUMEROS_AJUSTES = {
+    "COTORRA_CADA_MINUTOS": (15, "Minutos entre ciclos automáticos"),
+    "PROMO_PRESUPUESTO_DIARIO_MAX": (0, "Máximo por día"),
+    "PROMO_DIAS_MAX": (1, "Máximo de días"),
+    "PROMO_GASTO_MENSUAL_MAX": (0, "Máximo por mes"),
+}
 INTERRUPTORES = ["COTORRA_AUTOPILOTO", "COTORRA_APROBACION_MANUAL", "COTORRA_PUBLICAR_DE_VERDAD", "COTORRA_SUBTITULOS"]
 
 
@@ -458,7 +533,7 @@ INTERRUPTORES = ["COTORRA_AUTOPILOTO", "COTORRA_APROBACION_MANUAL", "COTORRA_PUB
 def ajustes(request: Request, slug: str):
     u = _negocio(request, slug)
     ctx = _ctx_negocio(slug, "ajustes")
-    valores = {k: v or "" for k, v in dotenv_values(negocios.carpeta(slug) / "negocio.env").items()}
+    valores = {k: v or "" for k, v in leer_env(negocios.carpeta(slug) / "negocio.env").items()}
     enmascarados = {k: ("guardado" if valores.get(k) else "") for k in SECRETOS}
     conexiones = {
         "instagram": {"disponible": oauth.disponible("instagram"), "conectado": CONFIG.instagram_configurado,
@@ -498,6 +573,17 @@ async def guardar_ajustes(request: Request, slug: str):
         valor = str(formulario.get(clave, "")).strip()
         if clave in SECRETOS and not valor:
             continue  # vacío = mantener el token guardado
+        if clave in NUMEROS_AJUSTES and valor:
+            minimo, etiqueta = NUMEROS_AJUSTES[clave]
+            try:
+                numero = float(valor.replace(",", "."))
+            except ValueError:
+                numero = float("nan")
+            if not math.isfinite(numero) or numero < minimo:
+                _avisar(request, f"«{etiqueta}» tiene que ser un número mayor o igual a {minimo:g}. "
+                                 "No se guardó ningún cambio.", "error")
+                return RedirectResponse(f"/n/{slug}/ajustes", 303)
+            valor = f"{numero:g}"
         valores[clave] = valor
     for clave in INTERRUPTORES:
         encendido = formulario.get(clave) == "on"
@@ -529,7 +615,9 @@ async def subir_biblioteca(request: Request, slug: str, archivos: list[UploadFil
     for archivo in archivos[:20]:
         contenido_bytes = await archivo.read(biblioteca.MAX_BYTES + 1)
         try:
-            item = biblioteca.agregar(archivo.filename or "archivo", contenido_bytes, descripcion if len(archivos) == 1 else "")
+            # ffmpeg y Pillow bloquean: van en un hilo para no frenar la app de los demás negocios
+            item = await run_in_threadpool(biblioteca.agregar, archivo.filename or "archivo", contenido_bytes,
+                                           descripcion if len(archivos) == 1 else "")
             subidos += 1
             if not item["descripcion"]:
                 sin_descripcion.append(item["archivo"])
@@ -601,11 +689,12 @@ async def guardar_producto(request: Request, slug: str):
     _verificar_csrf(request, str(formulario.get("csrf", "")))
     _negocio(request, slug)
     fotos = [str(f) for f in formulario.getlist("fotos")]
-    for subida in formulario.getlist("nuevas_fotos"):  # fotos nuevas: entran a la biblioteca y al producto
+    for subida in formulario.getlist("nuevas_fotos")[:10]:  # fotos nuevas: entran a la biblioteca y al producto
         if getattr(subida, "filename", ""):
             try:
-                item = biblioteca.agregar(subida.filename, await subida.read(biblioteca.MAX_BYTES + 1),
-                                          f"Producto: {formulario.get('nombre', '')}")
+                item = await run_in_threadpool(biblioteca.agregar, subida.filename,
+                                               await subida.read(biblioteca.MAX_BYTES + 1),
+                                               f"Producto: {formulario.get('nombre', '')}", True)
                 fotos.append(item["archivo"])
             except biblioteca.ErrorBiblioteca as e:
                 _avisar(request, f"{subida.filename}: {e}", "error")
@@ -725,15 +814,32 @@ async def editar_guion(request: Request, slug: str, nombre: str):
 
 # ------------------------------------------------------------------ subir una pieza terminada
 
+def _transcodificar_pieza(crudo: Path, destino: Path) -> None:
+    """H.264 + AAC (lo que piden Instagram y TikTok). Bloquea: se llama en un hilo, con turno compartido."""
+    import subprocess
+    try:
+        with biblioteca._PROCESANDO:
+            subprocess.run([biblioteca._ffmpeg(), "-y", "-loglevel", "error", *biblioteca.SOLO_CONTENEDORES_VIDEO,
+                            "-i", str(crudo), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                            str(destino)], check=True, timeout=900)
+    finally:
+        crudo.unlink(missing_ok=True)
+
+
+def _guardar_fotos_pieza(contenidos: list[bytes], carpeta: Path) -> None:
+    with biblioteca._PROCESANDO:
+        for i, contenido_foto in enumerate(contenidos, start=1):
+            biblioteca.abrir_imagen(contenido_foto).save(carpeta / f"{i:02d}.jpg", quality=92)
+
+
 @app.post("/n/{slug}/contenido/subir")
 async def subir_pieza(request: Request, slug: str, archivos: list[UploadFile] = File(...), titulo: str = Form(""),
                       texto_instagram: str = Form(""), texto_tiktok: str = Form(""), fecha: str = Form(""),
                       etapa: str = Form(""), csrf: str = Form("")):
     """Un video o fotos terminadas (por ejemplo, un video premium hecho aparte) entran a la cola como una pieza más."""
     import json as _json
-    import subprocess
     import uuid
-    from PIL import Image, ImageOps
     _verificar_csrf(request, csrf)
     _negocio(request, slug)
     nombre = f"{__import__('datetime').datetime.now():%Y%m%d-%H%M%S}-{negocios.slug(titulo or 'pieza-propia')[:30]}"
@@ -745,16 +851,11 @@ async def subir_pieza(request: Request, slug: str, archivos: list[UploadFile] = 
         if videos:
             crudo = carpeta / f"subida-{uuid.uuid4().hex[:6]}{Path(videos[0].filename).suffix.lower()}"
             crudo.write_bytes(await videos[0].read(300 * 1024 * 1024))
-            # H.264 + AAC: lo que piden Instagram y TikTok
-            subprocess.run([biblioteca._ffmpeg(), "-y", "-loglevel", "error", "-i", str(crudo), "-c:v", "libx264",
-                            "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-                            "-movflags", "+faststart", str(carpeta / "video.mp4")], check=True, timeout=900)
-            crudo.unlink()
+            await run_in_threadpool(_transcodificar_pieza, crudo, carpeta / "video.mp4")
             tipo = "reel"
         elif fotos:
-            for i, f in enumerate(fotos[:10], start=1):
-                img = ImageOps.exif_transpose(Image.open(__import__("io").BytesIO(await f.read(40 * 1024 * 1024))))
-                img.convert("RGB").save(carpeta / f"{i:02d}.jpg", quality=92)
+            contenidos = [await f.read(40 * 1024 * 1024) for f in fotos[:10]]
+            await run_in_threadpool(_guardar_fotos_pieza, contenidos, carpeta)
             tipo = "carrusel" if len(fotos) > 1 else "imagen"
         else:
             raise ValueError("Subí un video (MP4, MOV) o fotos (JPG, PNG).")
@@ -824,6 +925,17 @@ def enlace_restablecer(request: Request, id_usuario: int, csrf: str = Form("")):
     return RedirectResponse("/equipo", 303)
 
 
+@app.post("/equipo/invitacion/{hash_enlace}/cancelar")
+def cancelar_invitacion(request: Request, hash_enlace: str, csrf: str = Form("")):
+    _verificar_csrf(request, csrf)
+    _admin(request)
+    if datos.cancelar_invitacion(hash_enlace):
+        _avisar(request, "Invitación cancelada: el enlace ya no sirve.")
+    else:
+        _avisar(request, "Esa invitación ya no estaba pendiente.", "error")
+    return RedirectResponse("/equipo", 303)
+
+
 @app.post("/equipo/{id_usuario}/eliminar")
 def eliminar_usuario(request: Request, id_usuario: int, csrf: str = Form("")):
     _verificar_csrf(request, csrf)
@@ -861,9 +973,17 @@ def aceptar_invitacion(request: Request, token: str, nombre: str = Form(""), cla
         _avisar(request, str(e), "error")
         return RedirectResponse(f"/invitacion/{token}", 303)
     datos.usar_enlace(token)
-    request.session.clear()
-    request.session["usuario_id"] = id_usuario
+    _iniciar_sesion(request, datos.usuario(id_usuario))
     return RedirectResponse("/panel", 303)
+
+
+def _enviar_restablecer(email: str, base: str) -> None:
+    fila = datos.filas("SELECT id, email FROM usuarios WHERE email = ?", (email,))
+    if fila:
+        token = datos.crear_enlace("restablecer", 1, usuario_id=fila[0]["id"])
+        correo.enviar(fila[0]["email"], "Restablecé tu contraseña de Cotorra",
+                      "Usá este enlace para elegir una contraseña nueva (vence en 1 hora):\n"
+                      f"{base}{token}\n\nSi no lo pediste, ignorá este email.")
 
 
 @app.get("/olvide")
@@ -874,12 +994,14 @@ def olvide_form(request: Request):
 @app.post("/olvide")
 def olvide(request: Request, email: str = Form(...), csrf: str = Form("")):
     _verificar_csrf(request, csrf)
-    fila = datos.filas("SELECT id, email FROM usuarios WHERE email = ?", (email.strip().lower(),))
-    if fila:
-        token = datos.crear_enlace("restablecer", 1, usuario_id=fila[0]["id"])
-        correo.enviar(fila[0]["email"], "Restablecé tu contraseña de Cotorra",
-                      "Usá este enlace para elegir una contraseña nueva (vence en 1 hora):\n"
-                      f"{_enlace_absoluto(request, '/restablecer/' + token)}\n\nSi no lo pediste, ignorá este email.")
+    email = email.strip().lower()
+    # un email por destinatario cada 5 minutos, y un tope por IP para no usar la instalación para mandar spam
+    if limites.permitido(f"olvide:{email}", 1, 5 * 60) and limites.permitido(f"olvide-ip:{_ip(request)}", 10, 60 * 60):
+        limites.registrar(f"olvide:{email}")
+        limites.registrar(f"olvide-ip:{_ip(request)}")
+        base = _enlace_absoluto(request, "/restablecer/")
+        # En segundo plano: la respuesta tarda lo mismo exista o no la cuenta (el SMTP no delata el email).
+        threading.Thread(target=_enviar_restablecer, args=(email, base), daemon=True).start()
     # Misma respuesta exista o no la cuenta, para no revelar qué emails están registrados.
     _avisar(request, "Si el email está registrado, te enviamos un enlace para restablecer la contraseña."
             + ("" if correo.configurado() else " (Esta instalación no tiene email configurado: pedile el enlace al administrador.)"))

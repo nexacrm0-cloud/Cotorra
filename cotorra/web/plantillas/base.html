@@ -49,7 +49,8 @@
         <a href="/panel" title="Negocios">{{ ic('negocios') }}<span>Negocios</span></a>
         {% if usuario.rol == 'admin' %}<a href="/equipo" title="Equipo">{{ ic('equipo') }}<span>Equipo</span></a>{% endif %}
         <span class="quien">{{ usuario.nombre }}</span>
-        <a href="/salir" title="Salir">{{ ic('salir') }}<span>Salir</span></a>
+        <form class="salir" method="post" action="/salir"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button title="Salir">{{ ic('salir') }}<span>Salir</span></button></form>
       {% else %}
         <a href="/ingresar">Ingresar</a>
         {% if registro_abierto %}<a class="boton chico" href="/registro">Probar gratis</a>{% endif %}

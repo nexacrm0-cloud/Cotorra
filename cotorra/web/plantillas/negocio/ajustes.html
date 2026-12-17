@@ -23,7 +23,7 @@
       <a class="boton {{ 'secundario' if c.conectado }}" href="/n/{{ slug }}/conectar/{{ red }}">{{ 'Reconectar' if c.conectado else 'Conectar con ' ~ nombre }}</a>
     {% elif not c.conectado %}<span class="suave chico">Botón no disponible: falta configurar la app de {{ nombre }} en la instalación.</span>{% endif %}
     {% if c.conectado %}
-      <button class="boton peligro chico" form="desconectar-{{ red }}" onclick="return confirm('¿Desconectar {{ nombre }}?')">Desconectar</button>
+      <button class="boton peligro chico" form="desconectar-{{ red }}" data-confirmar="¿Desconectar {{ nombre }}?" onclick="return confirm(this.dataset.confirmar)">Desconectar</button>
     {% endif %}
   </div>
 </div>

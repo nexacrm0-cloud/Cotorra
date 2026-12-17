@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import shutil
 import subprocess
 from functools import lru_cache
@@ -53,6 +54,18 @@ def _e(texto: str) -> str:
     return html.escape(texto, quote=True)
 
 
+_HEX = re.compile(r"#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
+
+
+def _color(valor, defecto: str) -> str:
+    """Un color hex válido (#rrggbb) o el de respaldo: nunca texto libre dentro del CSS."""
+    m = _HEX.fullmatch(str(valor or "").strip())
+    if not m:
+        return defecto
+    c = m.group(1)
+    return "#" + ("".join(x * 2 for x in c) if len(c) == 3 else c).lower()
+
+
 def _palabras(texto: str, destacado: list[str], normal) -> str:
     marcadas = {normal(w) for frase in destacado for w in frase.split()}
     piezas = []
@@ -75,7 +88,10 @@ def componer(escenas: list[dict], paleta: dict, usuario: str, total: float, kick
     palabra)])]."""
     from .video import _lum, _mezclar, _normal  # colores y normalización iguales al motor propio
 
-    fondo, fondo2, texto_c, acento = paleta["fondo"], paleta["fondo_2"], paleta["texto"], paleta["acento"]
+    # La paleta la escribe el modelo a partir de los colores que carga el negocio: solo entran hex de verdad,
+    # porque van sin escapar al CSS y al JS de la página que renderiza Chrome en el servidor.
+    fondo, fondo2 = _color(paleta.get("fondo"), "#101828"), _color(paleta.get("fondo_2"), "#1d2939")
+    texto_c, acento = _color(paleta.get("texto"), "#ffffff"), _color(paleta.get("acento"), "#3ddc84")
     claro, oscuro = (fondo, texto_c) if _lum(fondo) > _lum(texto_c) else (texto_c, fondo)
     base1, base2 = _mezclar(oscuro, "#000000", 0.45), _mezclar(oscuro, acento, 0.18)
     brillo = acento if _lum(acento) >= 70 else _mezclar(acento, "#ffffff", 0.45)

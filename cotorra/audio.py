@@ -189,8 +189,11 @@ def _narrar_elevenlabs(texto: str, destino: Path) -> Narracion:
                                  "use_speaker_boost": True}}
     if modelo != "eleven_multilingual_v2":  # ese modelo no acepta el idioma explícito
         cuerpo["language_code"] = "es"
+    voz = CONFIG.elevenlabs_voz
+    if not voz.isascii() or not voz.isalnum():  # los ids de ElevenLabs son alfanuméricos; nada de "../" ni "?"
+        raise RuntimeError(f"El id de voz de ElevenLabs no es válido: '{voz}'")
     respuesta = requests.post(
-        f"{ELEVENLABS_URL}/text-to-speech/{CONFIG.elevenlabs_voz}/with-timestamps",
+        f"{ELEVENLABS_URL}/text-to-speech/{voz}/with-timestamps",
         params={"output_format": "mp3_44100_128"}, headers={"xi-api-key": _clave_elevenlabs()}, timeout=120,
         json=cuerpo)
     if respuesta.status_code == 402:

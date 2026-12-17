@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import json
 import subprocess
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,10 +21,32 @@ FOTOS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 CLIPS = {".mp4", ".mov", ".m4v", ".webm"}
 MAX_BYTES = 80 * 1024 * 1024
 MAX_SEGUNDOS_CLIP = 60
+# Una foto de 40 MP decodificada ocupa ~120 MB. Una imagen chica en bytes pero enorme en píxeles (una "bomba"
+# de descompresión) podría pedir gigas al decodificarla y tumbar el servidor de todos los negocios.
+MAX_PIXELES = 40_000_000
+# ffmpeg solo abre el archivo subido como contenedor de video: una lista HLS o concat disfrazada de .mp4 podría
+# hacerle leer otros archivos del servidor o pedir URLs internas.
+SOLO_CONTENEDORES_VIDEO = ["-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm", "-protocol_whitelist", "file"]
+# Transcodificaciones simultáneas (ffmpeg / Pillow) entre todos los negocios: el resto espera su turno.
+_PROCESANDO = threading.BoundedSemaphore(2)
 
 
 class ErrorBiblioteca(ValueError):
     pass
+
+
+def abrir_imagen(contenido: bytes) -> Image.Image:
+    """Abre una imagen subida, rechazando las de demasiados píxeles antes de decodificarla."""
+    try:
+        imagen = Image.open(io.BytesIO(contenido))  # solo lee el encabezado
+    except Exception as e:  # noqa: BLE001 - archivo dañado o no es una imagen
+        raise ErrorBiblioteca("No se pudo leer la imagen.") from e
+    if imagen.width * imagen.height > MAX_PIXELES:
+        raise ErrorBiblioteca(f"La imagen es demasiado grande ({imagen.width}×{imagen.height} píxeles).")
+    try:
+        return ImageOps.exif_transpose(imagen).convert("RGB")
+    except Exception as e:  # noqa: BLE001
+        raise ErrorBiblioteca("No se pudo leer la imagen.") from e
 
 
 def carpeta() -> Path:
@@ -65,21 +88,24 @@ def _ffmpeg() -> str:
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def agregar(nombre_original: str, contenido: bytes, descripcion: str = "") -> dict:
+def agregar(nombre_original: str, contenido: bytes, descripcion: str = "", solo_fotos: bool = False) -> dict:
+    """Agrega un archivo a la biblioteca. Bloquea (Pillow, ffmpeg): desde la web, llamala en un hilo."""
     extension = Path(nombre_original).suffix.lower()
     if len(contenido) > MAX_BYTES:
         raise ErrorBiblioteca("El archivo supera los 80 MB.")
-    if extension not in FOTOS | CLIPS:
-        raise ErrorBiblioteca("Formato no soportado. Subí fotos (JPG, PNG, WEBP) o clips (MP4, MOV).")
+    if extension not in (FOTOS if solo_fotos else FOTOS | CLIPS):
+        raise ErrorBiblioteca("Formato no soportado. Subí fotos (JPG, PNG, WEBP)"
+                              + ("." if solo_fotos else " o clips (MP4, MOV)."))
+    with _PROCESANDO:
+        return _agregar(nombre_original, extension, contenido, descripcion)
+
+
+def _agregar(nombre_original: str, extension: str, contenido: bytes, descripcion: str) -> dict:
     identificador = uuid.uuid4().hex[:10]
     (carpeta() / "miniaturas").mkdir(exist_ok=True)
 
     if extension in FOTOS:
-        try:
-            imagen = ImageOps.exif_transpose(Image.open(io.BytesIO(contenido)))
-            imagen = imagen.convert("RGB")
-        except Exception as e:  # noqa: BLE001 - archivo dañado o no es una imagen
-            raise ErrorBiblioteca("No se pudo leer la imagen.") from e
+        imagen = abrir_imagen(contenido)
         imagen.thumbnail((2160, 2160))
         archivo = f"foto-{identificador}.jpg"
         imagen.save(carpeta() / archivo, quality=90)
@@ -92,7 +118,8 @@ def agregar(nombre_original: str, contenido: bytes, descripcion: str = "") -> di
         try:
             # Normaliza a MP4 vertical 1080x1920 30 fps sin audio (recorte "cover"), máximo 60 s.
             subprocess.run([
-                _ffmpeg(), "-y", "-loglevel", "error", "-i", str(crudo), "-t", str(MAX_SEGUNDOS_CLIP), "-an",
+                _ffmpeg(), "-y", "-loglevel", "error", *SOLO_CONTENEDORES_VIDEO, "-i", str(crudo),
+                "-t", str(MAX_SEGUNDOS_CLIP), "-an",
                 "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", str(carpeta() / archivo),
             ], check=True, timeout=300)

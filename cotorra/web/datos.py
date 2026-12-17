@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -67,6 +68,10 @@ def conexion() -> Iterator[sqlite3.Connection]:
             con.execute("ALTER TABLE usuarios ADD COLUMN rol TEXT NOT NULL DEFAULT 'miembro'")
             # en instalaciones existentes, el primer usuario queda como administrador
             con.execute("UPDATE usuarios SET rol = 'admin' WHERE id = (SELECT MIN(id) FROM usuarios)")
+        if "sesion" not in columnas:
+            # generación de sesión: al cambiar la contraseña o salir sube, y las cookies firmadas viejas dejan de valer
+            con.execute("ALTER TABLE usuarios ADD COLUMN sesion INTEGER NOT NULL DEFAULT 0")
+        con.commit()  # sin transacción abierta: quien la necesite puede usar BEGIN IMMEDIATE
         yield con
         con.commit()
     finally:
@@ -84,17 +89,34 @@ def _hash(clave: str, sal: bytes) -> str:
     return hashlib.scrypt(clave.encode(), salt=sal, n=2 ** 14, r=8, p=1).hex()
 
 
-def crear_usuario(email: str, nombre: str, clave: str, rol: str = "miembro") -> int:
+# Sin espacios, comillas ni marcado: el email se muestra en varias páginas y viaja en encabezados de correo.
+_EMAIL = re.compile(r"[^\s@\"'<>`\\]+@[^\s@\"'<>`\\]+\.[^\s@\"'<>`\\]+")
+
+
+class InstalacionYaConfigurada(Exception):
+    pass
+
+
+def crear_usuario(email: str, nombre: str, clave: str, rol: str = "miembro", solo_si_no_hay: bool = False) -> int:
+    """Crea un usuario. Con solo_si_no_hay=True el INSERT y la comprobación de que la tabla esté vacía son una sola
+    sentencia: dos pedidos simultáneos al primer arranque no pueden crear dos administradores."""
     email = email.strip().lower()
     if len(clave) < 8:
         raise ValueError("La contraseña tiene que tener al menos 8 caracteres.")
-    if "@" not in email:
+    if not _EMAIL.fullmatch(email):
         raise ValueError("El email no es válido.")
     sal = secrets.token_bytes(16)
+    valores = (email, nombre.strip() or email, f"scrypt${sal.hex()}${_hash(clave, sal)}", ahora(), rol)
     try:
         with conexion() as con:
-            cur = con.execute("INSERT INTO usuarios (email, nombre, clave, creado_en, rol) VALUES (?,?,?,?,?)",
-                              (email, nombre.strip() or email, f"scrypt${sal.hex()}${_hash(clave, sal)}", ahora(), rol))
+            if solo_si_no_hay:
+                cur = con.execute("INSERT INTO usuarios (email, nombre, clave, creado_en, rol) SELECT ?,?,?,?,? "
+                                  "WHERE NOT EXISTS (SELECT 1 FROM usuarios)", valores)
+                if cur.rowcount == 0:
+                    raise InstalacionYaConfigurada()
+            else:
+                cur = con.execute("INSERT INTO usuarios (email, nombre, clave, creado_en, rol) VALUES (?,?,?,?,?)",
+                                  valores)
             return int(cur.lastrowid)
     except sqlite3.IntegrityError as e:
         raise ValueError("Ya hay una cuenta con ese email.") from e
@@ -112,7 +134,7 @@ def verificar_usuario(email: str, clave: str) -> dict | None:
 
 
 def usuario(id_usuario: int) -> dict | None:
-    fila = filas("SELECT id, email, nombre, rol FROM usuarios WHERE id = ?", (id_usuario,))
+    fila = filas("SELECT id, email, nombre, rol, sesion FROM usuarios WHERE id = ?", (id_usuario,))
     return fila[0] if fila else None
 
 
@@ -129,16 +151,31 @@ def cambiar_clave(id_usuario: int, clave: str) -> None:
         raise ValueError("La contraseña tiene que tener al menos 8 caracteres.")
     sal = secrets.token_bytes(16)
     with conexion() as con:
-        con.execute("UPDATE usuarios SET clave = ? WHERE id = ?", (f"scrypt${sal.hex()}${_hash(clave, sal)}", id_usuario))
+        # la contraseña nueva cierra todas las sesiones abiertas y anula los otros enlaces de restablecimiento
+        con.execute("UPDATE usuarios SET clave = ?, sesion = sesion + 1 WHERE id = ?",
+                    (f"scrypt${sal.hex()}${_hash(clave, sal)}", id_usuario))
+        con.execute("UPDATE enlaces SET usado_en = ? WHERE tipo = 'restablecer' AND usuario_id = ? AND usado_en IS NULL",
+                    (ahora(), id_usuario))
+
+
+def cerrar_sesiones(id_usuario: int) -> None:
+    """Invalida todas las cookies de sesión del usuario (las firmadas antes dejan de valer)."""
+    with conexion() as con:
+        con.execute("UPDATE usuarios SET sesion = sesion + 1 WHERE id = ?", (id_usuario,))
 
 
 def eliminar_usuario(id_usuario: int) -> None:
     with conexion() as con:
+        con.execute("BEGIN IMMEDIATE")  # el conteo de admins y el borrado, sin otro borrado en el medio
         admins = con.execute("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin' AND id != ?", (id_usuario,)).fetchone()[0]
         if admins == 0:
             raise ValueError("No se puede eliminar al único administrador.")
+        fila = con.execute("SELECT email FROM usuarios WHERE id = ?", (id_usuario,)).fetchone()
         con.execute("UPDATE negocios SET usuario_id = (SELECT MIN(id) FROM usuarios WHERE rol = 'admin' AND id != ?) "
                     "WHERE usuario_id = ?", (id_usuario, id_usuario))
+        # las invitaciones y enlaces pendientes de esa persona dejan de servir para volver a entrar
+        con.execute("UPDATE enlaces SET usado_en = ? WHERE usado_en IS NULL AND (usuario_id = ? OR email = ?)",
+                    (ahora(), id_usuario, fila["email"] if fila else ""))
         con.execute("DELETE FROM usuarios WHERE id = ?", (id_usuario,))
 
 
@@ -171,8 +208,17 @@ def usar_enlace(token: str) -> None:
 
 
 def invitaciones_pendientes() -> list[dict]:
-    return [f for f in filas("SELECT email, rol, vence_en FROM enlaces WHERE tipo = 'invitacion' AND usado_en IS NULL")
+    """El hash identifica la invitación para cancelarla; no sirve para aceptarla (eso pide el token)."""
+    return [f for f in filas("SELECT hash, email, rol, vence_en FROM enlaces "
+                             "WHERE tipo = 'invitacion' AND usado_en IS NULL")
             if datetime.fromisoformat(f["vence_en"]) > datetime.now(timezone.utc)]
+
+
+def cancelar_invitacion(hash_enlace: str) -> bool:
+    with conexion() as con:
+        cur = con.execute("UPDATE enlaces SET usado_en = ? WHERE hash = ? AND tipo = 'invitacion' AND usado_en IS NULL",
+                          (ahora(), hash_enlace))
+        return cur.rowcount > 0
 
 
 # ------------------------------------------------------------------ negocios
@@ -209,8 +255,24 @@ def todos_los_negocios() -> list[str]:
 
 # ------------------------------------------------------------------ trabajos
 
+MAX_PENDIENTES_POR_NEGOCIO = 5
+
+
+class ColaLlena(Exception):
+    def __init__(self, negocio: str):
+        super().__init__(negocio)
+        self.negocio = negocio
+
+
 def encolar(negocio: str, tipo: str, **parametros: Any) -> int:
+    """Encola un trabajo. Un negocio no puede tener más de MAX_PENDIENTES_POR_NEGOCIO esperando: la cola es una sola
+    para toda la instalación y un negocio no puede dejar a los demás sin turno."""
     with conexion() as con:
+        con.execute("BEGIN IMMEDIATE")
+        pendientes = con.execute("SELECT COUNT(*) FROM trabajos WHERE negocio = ? AND estado = 'pendiente'",
+                                 (negocio,)).fetchone()[0]
+        if pendientes >= MAX_PENDIENTES_POR_NEGOCIO:
+            raise ColaLlena(negocio)
         cur = con.execute("INSERT INTO trabajos (negocio, tipo, parametros, estado, creado_en) VALUES (?,?,?,?,?)",
                           (negocio, tipo, json.dumps(parametros, ensure_ascii=False), "pendiente", ahora()))
         return int(cur.lastrowid)

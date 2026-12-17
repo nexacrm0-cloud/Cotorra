@@ -6,6 +6,7 @@ Respaldá esa clave junto con los datos: sin ella los tokens guardados no se pue
 from __future__ import annotations
 
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -47,12 +48,25 @@ def descifrar(valor: str) -> str:
         raise RuntimeError("No se pudo descifrar un token: ¿cambió la clave de cifrado?") from e
 
 
+# Caracteres de control y saltos de línea Unicode: un \r suelto partiría el valor en una clave nueva del .env.
+_CONTROL = re.compile(r"[\x00-\x1f\x7f\x85  ]")
+
+
+def leer_env(archivo: Path) -> dict[str, str | None]:
+    """Lee un negocio.env tal cual está escrito.
+
+    Sin interpolación: python-dotenv reemplaza ${VAR} por variables del entorno del servidor,
+    y estos archivos los escriben los usuarios (formulario de Ajustes) y las redes (nombres de cuenta).
+    """
+    return dotenv_values(archivo, interpolate=False)
+
+
 def guardar_en_env(archivo: Path, valores: dict[str, str]) -> None:
     """Escribe claves en un .env, cifrando las que son secretas."""
     if not archivo.exists():
         archivo.write_text("", encoding="utf-8")
     for clave, valor in valores.items():
-        valor = (valor or "").replace("\n", "").strip()
+        valor = _CONTROL.sub("", valor or "").strip()
         set_key(str(archivo), clave, cifrar(valor) if clave in SECRETOS else valor, quote_mode="never")
 
 
@@ -60,7 +74,7 @@ def cifrar_existentes(archivo: Path) -> int:
     """Migra tokens guardados en texto plano a cifrados. Devuelve cuántos cifró."""
     if not archivo.exists():
         return 0
-    actuales = dotenv_values(archivo)
+    actuales = leer_env(archivo)
     pendientes = {k: v for k, v in actuales.items() if k in SECRETOS and v and not v.startswith(PREFIJO)}
     if pendientes:
         guardar_en_env(archivo, pendientes)

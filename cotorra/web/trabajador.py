@@ -88,17 +88,23 @@ def _ejecutar(trabajo: dict) -> str:
 def _autopiloto() -> None:
     for slug in datos.todos_los_negocios():
         try:
-            cfg = config.construir(slug)
+            _autopiloto_de(slug)
         except FileNotFoundError:
             continue
-        if not cfg.autopiloto or datos.activos(slug):
-            continue
-        ultimo = datos.ultimo(slug, "ciclo")
-        if ultimo and ultimo.get("creado_en"):
-            transcurrido = datetime.now(timezone.utc) - datetime.fromisoformat(ultimo["creado_en"])
-            if transcurrido.total_seconds() < cfg.cada_minutos * 60:
-                continue
-        datos.encolar(slug, "ciclo", origen="autopiloto")
+        except Exception:  # noqa: BLE001 - un negocio con un ajuste roto no frena el autopiloto de los demás
+            traceback.print_exc()
+
+
+def _autopiloto_de(slug: str) -> None:
+    cfg = config.construir(slug)
+    if not cfg.autopiloto or datos.activos(slug):
+        return
+    ultimo = datos.ultimo(slug, "ciclo")
+    if ultimo and ultimo.get("creado_en"):
+        transcurrido = datetime.now(timezone.utc) - datetime.fromisoformat(ultimo["creado_en"])
+        if transcurrido.total_seconds() < max(cfg.cada_minutos, 15) * 60:
+            return
+    datos.encolar(slug, "ciclo", origen="autopiloto")
 
 
 def _bucle() -> None:

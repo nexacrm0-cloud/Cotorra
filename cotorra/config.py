@@ -9,6 +9,7 @@ así un negocio nunca puede publicar o gastar con las cuentas de otro.
 """
 from __future__ import annotations
 
+import math
 import os
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -23,6 +24,19 @@ load_dotenv(RAIZ / ".env")  # deja ANTHROPIC_API_KEY disponible para el SDK
 # Claves que solo pueden venir del negocio.env de cada negocio.
 SOLO_NEGOCIO = ("IG_", "META_AD", "META_PAGE", "META_PAIS", "TIKTOK_", "YOUTUBE_", "FB_", "PROMO_",
                 "COTORRA_URL_BASE_PUBLICA")
+
+# Ajustes generales que cada negocio puede elegir para sí (los escribe el formulario de Ajustes).
+# Todo lo demás (proveedor y modelos de IA, sus URLs, hosting, S3, versión de la API de Meta)
+# sale solo de la configuración global: un negocio.env no puede redirigir las claves del operador.
+AJUSTES_NEGOCIO = frozenset({
+    "COTORRA_MODO_PRUEBA", "COTORRA_AUTOPILOTO", "COTORRA_CADA_MINUTOS", "COTORRA_APROBACION_MANUAL",
+    "COTORRA_ESTILO_VIDEO", "COTORRA_MUSICA", "COTORRA_VOZ", "ELEVENLABS_VOZ", "COTORRA_SUBTITULOS",
+})
+
+
+def clave_de_negocio(clave: str) -> bool:
+    """True si la clave puede venir del negocio.env de un negocio."""
+    return clave.startswith(SOLO_NEGOCIO) or clave in AJUSTES_NEGOCIO
 
 
 def _fuente_global() -> dict[str, str]:
@@ -224,9 +238,9 @@ def construir(negocio: str = "") -> Config:
             raise FileNotFoundError(f"No existe el negocio '{negocio}'. Crealo con: python -m cotorra negocio nuevo")
         archivo = carpeta / "negocio.env"
         if archivo.exists():
-            from .secretos import cifrar_existentes, descifrar
+            from .secretos import cifrar_existentes, descifrar, leer_env
             cifrar_existentes(archivo)  # tokens viejos en texto plano pasan a cifrados
-            fuente.update({k: descifrar(v or "") for k, v in dotenv_values(archivo).items()})
+            fuente.update({k: descifrar(v or "") for k, v in leer_env(archivo).items() if clave_de_negocio(k)})
         cfg.negocio = negocio
         cfg.carpeta_negocio = carpeta
         cfg.carpeta_contenido = carpeta / "contenido"
@@ -234,7 +248,13 @@ def construir(negocio: str = "") -> Config:
         cfg.ruta_marca = carpeta / "marca.md"
     for clave, (campo, tipo) in _MAPA.items():
         if fuente.get(clave, "").strip():
-            setattr(cfg, campo, _convertir(fuente[clave], tipo))
+            try:
+                valor = _convertir(fuente[clave], tipo)
+            except (ValueError, OverflowError):
+                continue  # un número mal escrito deja el valor por defecto en vez de romper todo el negocio
+            if tipo in (int, float) and (not math.isfinite(valor) or valor < 0):
+                continue  # topes de gasto infinitos o negativos no valen
+            setattr(cfg, campo, valor)
     return cfg
 
 

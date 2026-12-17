@@ -166,8 +166,13 @@ def cola() -> list[Pieza]:
 
 
 def buscar(nombre: str) -> Pieza:
-    carpeta = CONFIG.carpeta("pendiente") / nombre
-    if not carpeta.is_dir():
+    # El nombre puede venir del agente (texto del modelo): solo una carpeta directa de pendiente/,
+    # nunca "../" hacia otro negocio.
+    pendiente = CONFIG.carpeta("pendiente")
+    if not nombre or "/" in nombre or "\\" in nombre or ".." in nombre:
+        raise FileNotFoundError(f"Nombre de pieza no válido: '{nombre}'")
+    carpeta = pendiente / nombre
+    if carpeta.resolve().parent != pendiente.resolve() or not carpeta.is_dir():
         raise FileNotFoundError(f"No existe la pieza '{nombre}' en contenido/pendiente/")
     return leer_pieza(carpeta)
 

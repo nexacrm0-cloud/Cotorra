@@ -28,7 +28,10 @@ Mínimo en `.env`: `COTORRA_PROVEEDOR` y su clave (`OLLAMA_API_KEY` o `ANTHROPIC
 y `COTORRA_TOKEN_ESTADO` (cualquier texto largo al azar).
 
 Abrí `https://cotorra.cliente.com`: la primera vez pide **crear el administrador**. Creá la cuenta del cliente
-(o la tuya y después lo invitás desde **Equipo**).
+(o la tuya y después lo invitás desde **Equipo**). El formulario pide un **código de configuración**: aparece en
+el registro del servidor al arrancar (`docker compose logs cotorra`, o los logs del servicio en Coolify). Si
+preferís elegirlo vos, ponelo en `COTORRA_CODIGO_CONFIGURACION`. Así nadie más puede quedarse con la
+instalación en el rato entre que la publicás y creás el administrador.
 
 ### Con Coolify (servidor detrás de un túnel de Cloudflare)
 

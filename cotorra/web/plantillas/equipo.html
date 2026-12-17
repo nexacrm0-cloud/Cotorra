@@ -31,7 +31,7 @@
           {% if p.id != usuario.id %}
           <form method="post" action="/equipo/{{ p.id }}/restablecer">
             <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">Restablecer contraseña</button></form>
-          <form method="post" action="/equipo/{{ p.id }}/eliminar" onsubmit="return confirm('¿Quitarle el acceso a {{ p.email }}?')">
+          <form method="post" action="/equipo/{{ p.id }}/eliminar" data-confirmar="¿Quitarle el acceso a {{ p.email }}?" onsubmit="return confirm(this.dataset.confirmar)">
             <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro chico">Quitar</button></form>
           {% endif %}
         </td>
@@ -41,7 +41,11 @@
     </table></div>
     {% if invitaciones %}
       <h3 style="margin-top:24px">Invitaciones pendientes</h3>
-      <ul class="lista">{% for i in invitaciones %}<li class="chico">{{ i.email }} · {{ i.rol }} · <span class="suave">vence {{ i.vence_en[:10] }}</span></li>{% endfor %}</ul>
+      <ul class="lista">{% for i in invitaciones %}<li class="chico">{{ i.email }} · {{ i.rol }} · <span class="suave">vence {{ i.vence_en[:10] }}</span>
+        <form method="post" action="/equipo/invitacion/{{ i.hash }}/cancelar" style="display:inline"
+              data-confirmar="¿Cancelar la invitación de {{ i.email }}?" onsubmit="return confirm(this.dataset.confirmar)">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton secundario chico">Cancelar</button></form>
+      </li>{% endfor %}</ul>
     {% endif %}
   </div>
 
